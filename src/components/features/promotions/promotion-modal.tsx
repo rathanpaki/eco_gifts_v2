@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
+import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { useActivePromotions } from "@/hooks/use-promotions";
 import { promotionCopy } from "./promotion-copy";
 
@@ -18,33 +19,29 @@ export function PromotionModal({ onOpenChange, open }: Props) {
   const reduced = useReducedMotion();
   const items = promotions.data ?? [];
   const [index, setIndex] = useState(0);
-  const closeButton = useRef<HTMLButtonElement | null>(null);
+  const panel = useRef<HTMLElement | null>(null);
+  const openedThisVisit = useRef(false);
   const visible = open && items.length > 0;
   const safeIndex = items.length ? index % items.length : 0;
   const offer = items[safeIndex];
-  useBodyScrollLock(visible);
+  useBodyScrollLock(hydrated && visible);
+  useDialogFocus(panel, hydrated && visible, () => onOpenChange(false));
 
   useEffect(() => {
-    if (!items.length) return;
-    const timer = window.setTimeout(() => onOpenChange(true), 700);
+    if (open) { openedThisVisit.current = true; return; }
+    if (!items.length || openedThisVisit.current) return;
+    const timer = window.setTimeout(() => {
+      openedThisVisit.current = true;
+      onOpenChange(true);
+    }, 700);
     return () => window.clearTimeout(timer);
-  }, [items.length, onOpenChange]);
+  }, [items.length, onOpenChange, open]);
 
   useEffect(() => {
     if (!visible || reduced || items.length < 2) return;
     const timer = window.setInterval(() => setIndex((value) => value + 1), 6500);
     return () => window.clearInterval(timer);
   }, [items.length, reduced, visible]);
-
-  useEffect(() => {
-    if (!visible) return;
-    closeButton.current?.focus();
-    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onOpenChange(false);
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [onOpenChange, visible]);
 
   if (!hydrated) return null;
   const move = (amount: number) => setIndex((value) => (value + amount + items.length) % items.length);
@@ -61,9 +58,11 @@ export function PromotionModal({ onOpenChange, open }: Props) {
             id="promotion-modal"
             initial={{ opacity: 0, scale: 0.94, y: 26 }}
             role="dialog"
+            ref={panel}
+            tabIndex={-1}
             transition={{ damping: 24, stiffness: 250, type: "spring" }}
           >
-            <button aria-label="Close offers" className="promotion-modal-close" onClick={() => onOpenChange(false)} ref={closeButton} type="button"><X size={18} /></button>
+            <button aria-label="Close offers" className="promotion-modal-close" data-dialog-autofocus onClick={() => onOpenChange(false)} type="button"><X size={18} /></button>
             <div className="promotion-modal-heading">
               <span><Sparkles size={19} /></span>
               <div><p className="eyebrow">Limited offers</p><h2 className="serif" id="promotion-modal-title">More joy in every gift</h2></div>

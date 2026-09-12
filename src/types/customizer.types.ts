@@ -1,4 +1,6 @@
+export type DesignSide = "front" | "back";
 export interface TextLayer {
+  side?: DesignSide;
   id: string;
   text: string;
   x: number;
@@ -9,6 +11,7 @@ export interface TextLayer {
   rotation: number;
 }
 export interface ImageLayer {
+  side?: DesignSide;
   id: string;
   src: string;
   x: number;

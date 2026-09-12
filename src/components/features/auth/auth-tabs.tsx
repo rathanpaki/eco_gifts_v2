@@ -1,17 +1,18 @@
 import Link from "next/link";
+import { authHref } from "@/lib/auth-navigation";
 
-export function AuthTabs({ active }: { active: "sign-in" | "sign-up" }) {
+export function AuthTabs({ active, nextPath }: { active: "sign-in" | "sign-up"; nextPath?: string }) {
   return (
     <nav className="auth-tabs" aria-label="Authentication">
       <Link
-        href="/sign-in"
+        href={authHref("sign-in", nextPath)}
         aria-current={active === "sign-in" ? "page" : undefined}
         className={active === "sign-in" ? "auth-tab-active" : ""}
       >
         Sign in
       </Link>
       <Link
-        href="/sign-up"
+        href={authHref("sign-up", nextPath)}
         aria-current={active === "sign-up" ? "page" : undefined}
         className={active === "sign-up" ? "auth-tab-active" : ""}
       >

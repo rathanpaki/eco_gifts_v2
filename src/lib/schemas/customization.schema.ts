@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const textLayerSchema = z.object({
+  side: z.enum(["front", "back"]).optional(),
   text: z.string().trim().min(1).max(120),
   x: z.number().min(0).max(400),
   y: z.number().min(0).max(300),
@@ -10,6 +11,7 @@ const textLayerSchema = z.object({
   rotation: z.number().min(-180).max(180),
 });
 const imageLayerSchema = z.object({
+  side: z.enum(["front", "back"]).optional(),
   x: z.number().min(0).max(400), y: z.number().min(0).max(300),
   width: z.number().positive().max(400), height: z.number().positive().max(300),
   scale: z.number().min(0.25).max(2), rotation: z.number().min(-180).max(180),

@@ -1,1 +1,2 @@
-export const STORE_CURRENCY = process.env.NEXT_PUBLIC_STORE_CURRENCY?.trim().toUpperCase() ?? "";
+// Catalogue prices are nominal GBP amounts; historical orders retain their own currency.
+export const STORE_CURRENCY = "GBP";

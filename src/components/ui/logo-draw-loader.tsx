@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { PremiumLogoMark } from "@/components/ui/premium-logo-mark";
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
 
 type LoaderSize = "inline" | "section" | "page";
 
@@ -20,7 +20,7 @@ export function LogoDrawLoader({
   label?: string;
   size?: LoaderSize;
 }) {
-  const reduced = Boolean(useReducedMotion());
+  const reduced = useHydratedReducedMotion();
   return (
     <div
       aria-label={label}
@@ -31,19 +31,11 @@ export function LogoDrawLoader({
     >
       <div className="flex flex-col items-center text-center">
         <PremiumLogoMark reduced={reduced} />
-        <motion.p
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: [0, 0, 1, 1], y: [5, 5, 0, 0] }}
-          transition={{
-            duration: reduced ? 0.01 : 2.4,
-            times: [0, 0.3583, 0.4917, 1],
-            ease: ["linear", "easeOut", "linear"],
-            repeat: reduced ? 0 : Infinity,
-          }}
+        <p
           className="mt-1 text-xs font-semibold tracking-[0.08em] text-[var(--muted)]"
         >
           {label}
-        </motion.p>
+        </p>
       </div>
     </div>
   );

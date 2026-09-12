@@ -8,7 +8,7 @@ export function CartDeliveryProgress({ cart }: { cart: Cart }) {
   const unlocked = cart.totalCents >= FREE_DELIVERY_CENTS;
   const progress = Math.min(100, (cart.totalCents / FREE_DELIVERY_CENTS) * 100);
   const remaining = Math.max(0, FREE_DELIVERY_CENTS - cart.totalCents);
-  const currency = cart.currency ?? "USD";
+  const currency = cart.currency ?? "GBP";
 
   return (
     <section className="flex min-h-16 flex-col gap-4 rounded-[14px] border border-[#b5c9b6] bg-[#eef4ee] px-[18px] py-[15px] md:flex-row md:items-center">
@@ -23,8 +23,8 @@ export function CartDeliveryProgress({ cart }: { cart: Cart }) {
         </p>
         <p className="mt-0.5 text-xs text-[#6f766f]">
           {unlocked
-            ? "Your order is above $50. Delivery is on us."
-            : "Add another thoughtful gift to reach $50."}
+            ? "Your order is above £50. Delivery is on us."
+            : "Add another thoughtful gift to reach £50."}
         </p>
       </div>
       <div className="flex flex-1 items-center gap-[14px]">
@@ -35,7 +35,7 @@ export function CartDeliveryProgress({ cart }: { cart: Cart }) {
           />
         </span>
         <span className="w-[72px] text-xs font-semibold text-[var(--brand)]">
-          {formatMoney(cart.totalCents, currency)} / $50
+          {formatMoney(cart.totalCents, currency)} / £50
         </span>
       </div>
     </section>

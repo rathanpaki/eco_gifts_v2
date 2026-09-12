@@ -9,7 +9,7 @@ import { promotionCopy } from "./promotion-copy";
 
 type Announcement = { code?: string; href: string; label: string };
 const evergreen: Announcement[] = [
-  { label: "Complimentary delivery on gifts over $50", href: "/shop" },
+  { label: "Complimentary delivery on gifts over £50", href: "/shop" },
   { label: "See the verified eco score on every gift", href: "/sustainability" },
   { label: "Thoughtful gifts, circular materials", href: "/#impact" },
 ];

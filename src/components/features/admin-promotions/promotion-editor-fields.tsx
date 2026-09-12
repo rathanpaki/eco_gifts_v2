@@ -48,7 +48,7 @@ export function PromotionEditorFields(props: {
           label="Discount value"
           helper={
             values.discountType === "fixed"
-              ? "Amount in dollars"
+              ? "Amount in pounds"
               : "Approval required above 15%"
           }
           value={values.discountValue}

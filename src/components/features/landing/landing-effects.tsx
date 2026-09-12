@@ -1,10 +1,12 @@
 "use client";
 
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
+
 import { Gift, Leaf, Sparkles } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
 
 export function LandingEffects() {
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { damping: 30, stiffness: 150 });
   const leafY = useTransform(scrollYProgress, [0, 1], [0, 360]);

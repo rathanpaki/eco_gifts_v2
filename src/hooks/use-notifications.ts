@@ -21,7 +21,7 @@ export function useMarkAllNotificationsRead() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: markAllNotificationsRead,
-    onSuccess: () =>
+    onSuccess: () => {
       client.setQueryData<AccountNotificationFeed>(
         notificationsKey,
         (current) =>
@@ -31,6 +31,8 @@ export function useMarkAllNotificationsRead() {
                 unreadCount: 0,
               }
             : current,
-      ),
+      );
+      void client.invalidateQueries({ queryKey: notificationsKey });
+    },
   });
 }

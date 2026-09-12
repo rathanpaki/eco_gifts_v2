@@ -152,7 +152,7 @@ function StatusBadge({ status }: { status: AdminPromotion["status"] }) {
 function discount(promotion: AdminPromotion) {
   if (promotion.discountType === "percentage") return `${promotion.discountValue}%`;
   if (promotion.discountType === "free_delivery") return "Free delivery";
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "GBP" })
     .format(promotion.discountValue / 100);
 }
 

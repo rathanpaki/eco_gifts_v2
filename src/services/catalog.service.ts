@@ -95,6 +95,7 @@ function toQueryString(query: PublicProductQuery): string {
     const value = query[key];
     if (value !== undefined) params.set(key, String(value));
   }
+  if (query.plasticFree !== undefined) params.set("plasticFree", String(query.plasticFree));
   if (query.personalizable !== undefined) {
     params.set("personalizable", String(query.personalizable));
   }

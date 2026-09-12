@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import { EcoFields } from "./product-eco-fields";
 import type { ProductFormValues } from "@/types/admin-product";
 import { productOccasionOptions } from "@/types/product-occasion";
 import { PRODUCT_IMAGE_MAX_MB } from "@/lib/image-upload";
@@ -12,7 +13,7 @@ import {
 
 export type EditorTab =
   "general" | "media" | "pricing" | "personalization" | "eco";
-type Props = {
+export type Props = {
   categories: string[];
   tab: EditorTab;
   values: ProductFormValues;
@@ -160,35 +161,6 @@ function PersonalizationFields({ values, onChange }: Props) {
           />
         ))}
       </fieldset>
-    </div>
-  );
-}
-
-function EcoFields({ values, onChange }: Props) {
-  return (
-    <div className={styles.fields}>
-      <h2>Eco evidence</h2>
-      <Field
-        inputMode="numeric"
-        label="Eco score (0–100)"
-        value={values.ecoScore}
-        onChange={(v) => onChange("ecoScore", v)}
-      />
-      <Check
-        checked={values.materialsVerified}
-        label="Materials verified"
-        onChange={(v) => onChange("materialsVerified", v)}
-      />
-      <Check
-        checked={values.packagingVerified}
-        label="Packaging verified"
-        onChange={(v) => onChange("packagingVerified", v)}
-      />
-      <Check
-        checked={values.contributionVerified}
-        label="Contribution verified"
-        onChange={(v) => onChange("contributionVerified", v)}
-      />
     </div>
   );
 }

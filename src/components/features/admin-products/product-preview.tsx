@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import { shouldBypassImageOptimization } from "@/lib/image-source";
 import type { AdminProduct, ProductFormValues } from "@/types/admin-product";
 import styles from "@/components/features/admin-products/product-preview.module.css";

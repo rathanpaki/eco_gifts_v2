@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RetryCurrentPage } from "@/components/ui/retry-current-page";
 
 export function CatalogEmpty({ filtered }: { filtered: boolean }) {
   return (
@@ -17,13 +18,5 @@ export function CatalogEmpty({ filtered }: { filtered: boolean }) {
 }
 
 export function CatalogUnavailable() {
-  return (
-    <section className="card px-6 py-16 text-center" role="alert">
-      <h2 className="serif text-3xl">The collection could not be loaded</h2>
-      <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[var(--muted)]">
-        The catalog service is temporarily unavailable. Please try again in a moment.
-      </p>
-      <Link href="/shop" className="mt-6 inline-flex rounded-full bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white">Try again</Link>
-    </section>
-  );
+  return <RetryCurrentPage title="We couldn’t load the collection" />;
 }

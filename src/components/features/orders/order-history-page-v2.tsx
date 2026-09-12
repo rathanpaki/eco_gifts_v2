@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAccountSession } from "@/components/providers/account-session-provider";
 import { useOrderHistory } from "@/hooks/use-order-history";
+import { collectionState } from "@/lib/collection-state";
 import { OrderHistoryCard } from "./order-history-card-v2";
 import {
   EmptyOrderHistory,
@@ -24,6 +25,7 @@ export function OrderHistoryPage() {
       return !["delivered", "cancelled"].includes(order.fulfillmentStatus);
     return order.fulfillmentStatus === filter;
   });
+  const state = collectionState(history, orders.length);
   return (
     <section className="min-w-0" aria-labelledby="orders-title">
       <header className="flex flex-wrap items-start justify-between gap-5">
@@ -53,8 +55,9 @@ export function OrderHistoryPage() {
             type="button"
             key={value}
             onClick={() => setFilter(value as Filter)}
+            aria-pressed={filter === value}
             className={
-              "h-10 shrink-0 rounded-full border px-4 text-xs " +
+              "min-h-11 shrink-0 rounded-full border px-4 text-xs " +
               (filter === value
                 ? "border-[#b5c9b6] bg-[#eef4ee] font-semibold text-[var(--brand)]"
                 : "border-[var(--line)]")
@@ -66,13 +69,14 @@ export function OrderHistoryPage() {
       </nav>
 
       <div className="mt-6">
-        {history.isLoading ? <OrderHistorySkeleton /> : null}
-        {history.isError ? (
-          <OrderHistoryError retry={() => void history.refetch()} />
+        {state === "loading" ? <OrderHistorySkeleton /> : null}
+        {history.isError || state === "error" ? (
+          <OrderHistoryError retry={() => void history.refetch()} pending={history.isFetching} />
         ) : null}
-        {!history.isLoading && !history.isError && !orders.length ? (
+        {state === "empty" && !history.isError ? (
           <EmptyOrderHistory />
         ) : null}
+        {history.data && orders.length > 0 ? <p role="status" className="mb-4 text-xs text-[var(--muted)]">Showing {visible.length} of {orders.length} loaded orders.{history.hasNextPage ? " Older orders are available below." : ""}</p> : null}
         {visible.length ? (
           <div className="grid gap-5">
             {visible.map((order) => (
@@ -80,11 +84,12 @@ export function OrderHistoryPage() {
             ))}
           </div>
         ) : null}
-        {!history.isLoading && orders.length && !visible.length ? (
-          <p className="rounded-xl bg-[#eef4ee] p-4 text-xs text-[var(--brand)]">
-            No matching orders? Clear filters or contact support—we’ll help you
-            find it.
-          </p>
+        {state === "ready" && !visible.length ? (
+          <section className="rounded-xl bg-[#eef4ee] p-5 text-sm text-[var(--brand)]">
+            <h2 className="font-semibold">No matching orders in this set</h2>
+            <p className="mt-2">{history.hasNextPage ? "Load older orders below to keep looking, or view all the orders already loaded." : "Try viewing all orders to find a different status."}</p>
+            <button type="button" className="mt-3 min-h-11 rounded-xl border border-[var(--brand)] px-4 font-semibold" onClick={() => setFilter("all")}>Show all loaded orders</button>
+          </section>
         ) : null}
       </div>
       {history.hasNextPage ? (
@@ -94,7 +99,7 @@ export function OrderHistoryPage() {
           onClick={() => void history.fetchNextPage()}
           className="mt-6 min-h-12 w-full rounded-xl border border-[var(--brand)] px-6 text-sm font-semibold text-[var(--brand)] sm:h-11 sm:w-auto sm:min-h-0"
         >
-          {history.isFetchingNextPage ? "Loading..." : "Load more orders"}
+          {history.isFetchingNextPage ? "Loading..." : "Load older orders"}
         </button>
       ) : null}
     </section>

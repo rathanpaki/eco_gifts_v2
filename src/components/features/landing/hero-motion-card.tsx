@@ -1,11 +1,13 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
+
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
 import { hoverSpring, responsiveSpring } from "@/constants/motion";
 
 export function HeroMotionCard({ children, className }: { children: ReactNode; className: string }) {
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const smoothX = useSpring(pointerX, responsiveSpring);

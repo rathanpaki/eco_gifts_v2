@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import { Check } from "lucide-react";
 import { shouldBypassImageOptimization } from "@/lib/image-source";
 import {
@@ -45,7 +45,7 @@ export function PersonalizerFields(props: PersonalizerFieldsProps) {
             Selected gift · Personalization
           </p>
         </div>
-        <p className="text-sm font-semibold text-[var(--brand)]">+$6.00</p>
+        <p className="text-sm font-semibold text-[var(--brand)]">+£6.00</p>
       </div>
 
       <Field

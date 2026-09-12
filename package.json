@@ -6,8 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --no-warnings --test test/format-money.test.mjs test/customization-design.test.mjs",
+    "test": "node --no-warnings --test test/format-money.test.mjs test/customization-design.test.mjs test/usability.test.mjs test/ux-navigation.test.mjs test/ux-clarity.test.mjs test/performance.test.mjs test/personalization-recovery.test.mjs",
     "lint": "eslint",
+    "audit:performance": "node scripts/audit-performance.mjs",
+    "test:e2e": "playwright test",
     "firebase:login": "firebase login",
     "firebase:projects": "firebase projects:list",
     "firebase:deploy:firestore": "firebase deploy --only firestore --project eco-gifts-v2",
@@ -28,6 +30,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

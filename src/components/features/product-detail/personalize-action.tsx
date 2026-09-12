@@ -18,7 +18,7 @@ export function PersonalizeAction(props: PersonalizeActionProps) {
         {props.saved ? "Edit personalization" : "Personalize this gift"}
       </span>
       <span className="hidden text-[13px] font-medium text-[var(--muted)] sm:block">
-        {props.saved ? "Saved" : "Optional · +$6"}
+        {props.saved ? "Saved" : "Optional · +£6"}
       </span>
     </>
   );

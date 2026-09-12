@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import { BadgeCheck, Check, MessageSquareText, PenLine } from "lucide-react";
 import { useState } from "react";
 import {

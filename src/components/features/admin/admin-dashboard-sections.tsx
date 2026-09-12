@@ -7,7 +7,7 @@ export function DashboardMetrics({ dashboard }: { dashboard: AdminDashboard }) {
     <section className={styles.kpis} aria-label="Key performance indicators">
       <Metric
         change={kpis.revenueChangePercent}
-        label="Revenue"
+        label="Revenue (GBP)"
         tone="green"
         value={currency(kpis.revenueCents)}
       />
@@ -19,7 +19,7 @@ export function DashboardMetrics({ dashboard }: { dashboard: AdminDashboard }) {
       />
       <Metric
         change={kpis.averageChangePercent}
-        label="Avg. order"
+        label="Avg. GBP order"
         tone="peach"
         value={currency(kpis.averageOrderCents)}
       />
@@ -45,7 +45,7 @@ export function RevenueTrend({ dashboard }: { dashboard: AdminDashboard }) {
   return (
     <article className={styles.card}>
       <div className={styles.cardHeader}>
-        <h2>Revenue trend</h2>
+        <h2>Revenue trend (GBP)</h2>
         <strong>{currency(total)} this period</strong>
       </div>
       {dashboard.revenueTrend.length && maximum > 0 ? (
@@ -133,6 +133,6 @@ function StatusBadge({
 function currency(value: number): string {
   return new Intl.NumberFormat("en", {
     style: "currency",
-    currency: "USD",
+    currency: "GBP",
   }).format(value / 100);
 }

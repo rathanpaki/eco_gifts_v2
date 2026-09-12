@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
 import type { AccountNotification } from "@/types/notifications";
 
-export function NotificationFeed(props: { items: AccountNotification[] }) {
+export function NotificationFeed(props: { items: AccountNotification[]; filtered?: boolean; onClearFilter?: () => void }) {
   if (!props.items.length) {
     return (
       <section className="glass-panel grid min-h-[300px] place-items-center rounded-[20px] p-8 text-center">
@@ -12,10 +12,11 @@ export function NotificationFeed(props: { items: AccountNotification[] }) {
             className="mx-auto text-[var(--brand)]"
             size={36}
           />
-          <h2 className="serif mt-4 text-2xl">You’re all caught up</h2>
+          <h2 className="serif mt-4 text-2xl">{props.filtered ? "No updates in this category" : "You’re all caught up"}</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            New account updates will appear here.
+            {props.filtered ? "Try another category or view all your notifications." : "New account updates will appear here."}
           </p>
+          {props.filtered ? <button type="button" onClick={props.onClearFilter} className="mt-4 min-h-11 rounded-xl border border-[var(--brand)] px-5 text-sm font-semibold text-[var(--brand)]">View all notifications</button> : null}
         </div>
       </section>
     );
@@ -23,7 +24,7 @@ export function NotificationFeed(props: { items: AccountNotification[] }) {
 
   return (
     <section className="glass-panel rounded-[20px] p-4">
-      <p className="px-2 pb-3 text-[11px] font-semibold text-[#8a918a]">
+      <p className="px-2 pb-3 text-[11px] font-semibold text-[var(--muted)]">
         Recent
       </p>
       <div
@@ -42,18 +43,18 @@ export function NotificationFeed(props: { items: AccountNotification[] }) {
               {!item.read && (
                 <span
                   className="size-2 rounded-full bg-[#56825a]"
-                  aria-label="Unread"
+                  aria-hidden="true"
                 />
               )}
               <ChevronRight aria-hidden="true" size={18} />
             </span>
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold">{item.title}</h2>
+              <h2 className="text-sm font-semibold">{!item.read ? <span className="sr-only">Unread: </span> : null}{item.title}</h2>
               <p className="mt-1 text-xs leading-[17px] text-[var(--muted)]">
                 {item.body}
               </p>
               <time
-                className="mt-3 block text-[10px] text-[#8a918a]"
+                className="mt-3 block text-[10px] text-[var(--muted)]"
                 dateTime={item.createdAt}
               >
                 {relativeTime(item.createdAt)}

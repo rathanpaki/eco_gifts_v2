@@ -25,6 +25,7 @@ export const adminProductSchema = z.object({
   lowStockThreshold: count,
   lowStock: z.boolean(),
   personalizationAvailable: z.boolean(),
+    plasticFree: z.boolean().default(false),
   ecoScore: z.number().int().min(0).max(100),
   ecoEvidence: z.object({
     materialsVerified: z.boolean(),
@@ -76,6 +77,7 @@ export const productFormSchema = z
     lowStockThreshold: z.string().regex(/^\d{1,7}$/),
     ecoScore: z.string().regex(/^\d{1,3}$/),
     personalizationAvailable: z.boolean(),
+    plasticFree: z.boolean().default(false),
     materialsVerified: z.boolean(),
     packagingVerified: z.boolean(),
     contributionVerified: z.boolean(),

@@ -29,7 +29,7 @@ export const giftPreferencesSchema = z.object({
   occasions: z.array(
     z.enum(["birthdays", "weddings", "new-baby", "thank-you", "corporate"]),
   ),
-  packaging: z.enum(["recycled-sage", "natural-kraft", "fabric-wrap"]),
+  packaging: z.enum(["recycled-box", "seed-paper-wrap", "zero-waste-cloth", "recycled-sage", "natural-kraft", "fabric-wrap"]),
   cardStyle: z.enum(["elegant", "classic", "modern", "script"]),
   avoidPlasticExtras: z.boolean(),
   occasionReminders: z.boolean(),

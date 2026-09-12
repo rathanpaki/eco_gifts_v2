@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import Link from "next/link";
 import { formatMoney } from "@/lib/format-money";
 import { shouldBypassImageOptimization } from "@/lib/image-source";

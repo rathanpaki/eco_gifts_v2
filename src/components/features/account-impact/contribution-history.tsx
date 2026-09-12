@@ -28,7 +28,7 @@ export function ContributionHistory({
               <div>
                 <dt className="text-[10px] uppercase text-[var(--muted)]">Amount</dt>
                 <dd className="mt-1 text-sm font-semibold">
-                  {formatMoney(item.amountCents, "USD")}
+                  {formatMoney(item.amountCents, item.currency ?? "USD")}
                 </dd>
               </div>
               <div>
@@ -66,7 +66,7 @@ export function ContributionHistory({
                   {item.orderId}
                 </td>
                 <td className="py-4 pr-4">
-                  {formatMoney(item.amountCents, "USD")}
+                  {formatMoney(item.amountCents, item.currency ?? "USD")}
                 </td>
                 <td className="py-4 pr-4">+{item.rewardPointsEarned}</td>
                 <td className="py-4">

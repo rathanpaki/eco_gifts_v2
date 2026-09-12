@@ -23,7 +23,7 @@ export function AccountDataPanel() {
       <p className="text-[11px] font-semibold uppercase text-[var(--brand)]">Your data</p>
       <h2 className="serif mt-3 text-[32px]">Access and manage your data</h2>
       <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-        Export a portable copy, correct inaccurate details, or request account deletion.
+        Export a portable copy, correct inaccurate details, or delete your account yourself.
       </p>
       <div className="mt-5 max-w-[760px]">
         <DataControls downloading={downloading} onDownload={download} />

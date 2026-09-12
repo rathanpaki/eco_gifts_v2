@@ -38,7 +38,7 @@ export function AdminImpactTable({
                 </td>
                 <td className="px-5 py-4">{item.cause}</td>
                 <td className="px-5 py-4 font-semibold">
-                  {formatMoney(item.amountCents, "USD")}
+                  {formatMoney(item.amountCents, item.currency ?? "USD")}
                 </td>
                 <td className="px-5 py-4 font-mono text-xs">
                   {item.treeId ?? "—"}

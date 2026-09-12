@@ -11,6 +11,7 @@ interface CreateCustomizationInput {
   productId: string;
   preview: Blob;
   design: CustomizationDesign;
+  idempotencyKey?: string;
 }
 
 export async function createCustomization(
@@ -40,6 +41,7 @@ async function writeCustomization(
   form.set("preview", input.preview, "customization.png");
   const response = await apiMutation(path, {
     method,
+    headers: input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : undefined,
     body: form,
   });
   const saved = customizationSchema.parse(await response.json());

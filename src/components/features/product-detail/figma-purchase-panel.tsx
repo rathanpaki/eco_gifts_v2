@@ -9,6 +9,7 @@ import { useCustomization } from "@/hooks/use-customization";
 import type { SavedCustomization } from "@/types/customizer.types";
 import { PersonalizeAction } from "./personalize-action";
 import { PurchaseQuantity } from "./purchase-quantity";
+import { formatMoney } from "@/lib/format-money";
 
 interface PurchasePanelProps {
   currency: string;
@@ -46,7 +47,7 @@ export function PurchasePanel(props: PurchasePanelProps) {
     (entry) => entry.itemId === props.initialCartItemId,
   )?.quantity ?? 1;
   const soldOut = !props.inStock || props.stockQuantity < 1;
-  const price = money(props.priceCents * quantity, props.currency);
+  const price = formatMoney(props.priceCents * quantity, props.currency);
 
   return (
     <aside className="flex flex-col gap-3" aria-label="Purchase options">
@@ -130,7 +131,7 @@ export function PurchasePanel(props: PurchasePanelProps) {
               Delivery by Friday, 14 August
             </p>
             <p className="mt-2 text-xs text-[var(--muted)]">
-              Carbon-neutral shipping · Free over $50
+              Carbon-neutral shipping · Free over £50
             </p>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
@@ -156,6 +157,11 @@ export function PurchasePanel(props: PurchasePanelProps) {
           onClose={() => setCustomizing(false)}
           onApply={(saved) => {
             setCustomization(saved);
+            if (!props.initialCartItemId) {
+              const url = new URL(window.location.href);
+              url.searchParams.set("customizationId", saved.id);
+              window.history.replaceState(window.history.state, "", url);
+            }
             setCustomizing(false);
             add.reset();
             update.reset();
@@ -186,12 +192,4 @@ export function PurchasePanel(props: PurchasePanelProps) {
       props.initialCartItemId !== savedCustomization?.id
     ) await remove.mutateAsync(props.initialCartItemId);
   }
-}
-
-function money(cents: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
 }

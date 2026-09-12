@@ -21,21 +21,30 @@ export function useCreateGiftProfile() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: createGiftProfile,
-    onSuccess: () => client.invalidateQueries({ queryKey: giftProfilesKey }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: giftProfilesKey }),
+      client.invalidateQueries({ queryKey: ["account-notifications"] }),
+    ]),
   });
 }
 export function useUpdateGiftProfile() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: updateGiftProfile,
-    onSuccess: () => client.invalidateQueries({ queryKey: giftProfilesKey }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: giftProfilesKey }),
+      client.invalidateQueries({ queryKey: ["account-notifications"] }),
+    ]),
   });
 }
 export function useDeleteGiftProfile() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: deleteGiftProfile,
-    onSuccess: () => client.invalidateQueries({ queryKey: giftProfilesKey }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: giftProfilesKey }),
+      client.invalidateQueries({ queryKey: ["account-notifications"] }),
+    ]),
   });
 }
 export function useSavedPaymentMethods() {

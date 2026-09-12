@@ -1,13 +1,15 @@
 "use client";
 
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
+
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { SplashScreen } from "./splash-screen";
 
 export function AppSplash() {
   const [visible, setVisible] = useState(true);
-  const reduced = Boolean(useReducedMotion());
+  const reduced = Boolean(useHydratedReducedMotion());
   useBodyScrollLock(visible);
 
   useEffect(() => {

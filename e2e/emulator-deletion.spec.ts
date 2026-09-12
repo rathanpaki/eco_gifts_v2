@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+import { api, customer, emulatorDb, mutation, password } from "./emulator-setup";
+import { address, apiOrder, completeOrder } from "./emulator-order-setup";
+
+test.skip(process.env.ECO_E2E_EMULATORS !== "true", "Deletes only disposable accounts in local demo emulators.");
+
+test("deletion requires its owner, supports cancel/retry, and retains fulfilment without recreating profiles", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const owner = await customer(context);
+  const admin = await customer(undefined, "ADMIN");
+  const stranger = await customer();
+  const open = await apiOrder(owner.client);
+  const closed = await apiOrder(owner.client);
+  await completeOrder(admin.client, closed.id);
+  expect((await mutation(owner.client, "/account", "DELETE", { confirmation: "DELETE", idToken: stranger.idToken })).status()).toBe(401);
+  await page.goto("/account/settings#data");
+  await page.getByRole("button", { name: "Delete account", exact: true }).click();
+  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await page.getByRole("button", { name: "Keep my account", exact: true }).click();
+  expect((await owner.client.get(api + "/account/profile")).ok()).toBe(true);
+  await page.getByRole("button", { name: "Delete account", exact: true }).click();
+  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await page.getByLabel("Your password", { exact: true }).fill("incorrect-local-password");
+  await page.getByRole("button", { name: "Confirm and delete", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /password|credentials|sign in/i })).toBeVisible();
+  expect((await owner.client.get(api + "/account/profile")).ok()).toBe(true);
+  await page.getByLabel("Your password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Confirm and delete", exact: true }).click();
+  await expect(page).toHaveURL(/sign-in\?accountDeleted=true/);
+  const { auth, db } = emulatorDb();
+  await expect(auth.getUser(owner.uid)).rejects.toMatchObject({ code: "auth/user-not-found" });
+  expect((await db.collection("users").doc(owner.uid).get()).exists).toBe(false);
+  expect((await owner.client.get(api + "/account/profile")).status()).toBe(401);
+  const retained = (await db.collection("orders").doc(open.id).get()).data();
+  expect(retained.userId).toMatch(/^deleted_/);
+  expect(retained.address.addressLine1).toBe(address.addressLine1);
+  const redacted = (await db.collection("orders").doc(closed.id).get()).data();
+  expect(redacted.customerEmail).toBeNull();
+  expect(redacted.address.addressLine1).toBe("Removed");
+  await completeOrder(admin.client, open.id);
+  expect((await db.collection("users").doc(owner.uid).get()).exists).toBe(false);
+  expect((await db.collection("users").doc(retained.userId).get()).exists).toBe(false);
+  await owner.client.dispose(); await admin.client.dispose(); await stranger.client.dispose();
+});

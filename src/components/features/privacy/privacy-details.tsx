@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeleteAccountPanel } from "./delete-account-panel";
 
 const collected = [
   {
@@ -73,11 +74,7 @@ export function DataControls(props: {
           body="Update inaccurate profile or delivery details."
           href="/account/settings#profile"
         />
-        <PrivacyAction
-          title="Delete my account"
-          body="Removal starts after open orders and legal holds are resolved."
-          href="mailto:privacy@ecogifts.example?subject=Account%20deletion%20request"
-        />
+        <DeleteAccountPanel />
       </div>
     </section>
   );

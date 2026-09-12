@@ -3,6 +3,7 @@ import type { AccountAddress } from "@/types/account-profile";
 
 export function AddressCard(props: {
   address: AccountAddress;
+  pending?: boolean;
   onEdit: () => void;
   onRemove: () => void;
 }) {
@@ -44,14 +45,16 @@ export function AddressCard(props: {
         <button
           type="button"
           onClick={props.onEdit}
-          className="text-[var(--brand)]"
+          aria-label={`Edit ${address.label} address`} disabled={props.pending}
+          className="min-h-11 px-2 text-[var(--brand)]"
         >
-          Edit
+          Edit address
         </button>
         <button
           type="button"
           onClick={props.onRemove}
-          className="text-[#b95c5c]"
+          aria-label={`Remove ${address.label} address`} disabled={props.pending}
+          className="min-h-11 px-2 text-[#9d443e]"
         >
           Remove address
         </button>

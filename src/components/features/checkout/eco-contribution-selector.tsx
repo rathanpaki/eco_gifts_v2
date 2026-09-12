@@ -44,7 +44,7 @@ export function EcoContributionSelector({
             Add an eco-contribution
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Choose a cause and earn 1 EcoPoint for every $0.10 contributed.
+            Choose a cause and earn 1 EcoPoint for every £0.10 contributed.
           </p>
         </div>
         <HandHeart className="size-6 text-[var(--brand)]" aria-hidden="true" />

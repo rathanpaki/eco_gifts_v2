@@ -126,7 +126,7 @@ function Metric(props: { label: string; note: string; value: string }) {
 function money(cents: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "GBP",
     maximumFractionDigits: 0,
   }).format(cents / 100);
 }

@@ -26,20 +26,20 @@ export function NumberedPagination({
   return (
     <nav
       aria-label={`${itemLabel} pagination`}
-      className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-white/70 px-4 py-4 shadow-[0_12px_30px_rgba(37,42,38,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5"
+      className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-white/70 px-4 py-4 shadow-[0_12px_30px_rgba(37,42,38,0.05)] xl:flex-row xl:items-center xl:justify-between sm:px-5"
     >
       <p className="text-center text-xs font-medium text-[var(--muted)] sm:text-left">
         Showing <strong className="text-[var(--ink)]">{start}–{end}</strong> of{" "}
         <strong className="text-[var(--ink)]">{totalItems}</strong> {itemLabel}
       </p>
       {totalPages > 1 ? (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
           <PageArrow
             direction="previous"
             disabled={currentPage === 1}
             href={hrefForPage(currentPage - 1)}
           />
-          <div className="flex items-center gap-1" aria-label="Page numbers">
+          <div className="order-first flex w-full items-center justify-center gap-1 sm:order-none sm:w-auto" aria-label="Page numbers">
             {pageItems(currentPage, totalPages).map((item) =>
               typeof item === "number" ? (
                 <PageNumber
@@ -78,7 +78,7 @@ function PageNumber({ active, href, page }: { active: boolean; href: string; pag
     <Link
       aria-current={active ? "page" : undefined}
       aria-label={`Page ${page}`}
-      className={`grid size-10 place-items-center rounded-full border text-sm font-semibold transition ${tone}`}
+      className={`grid size-11 place-items-center rounded-full border text-sm font-semibold transition ${tone}`}
       href={href}
     >
       {page}
@@ -88,9 +88,9 @@ function PageNumber({ active, href, page }: { active: boolean; href: string; pag
 
 function PageArrow({ direction, disabled, href }: { direction: "previous" | "next"; disabled: boolean; href: string }) {
   const label = direction === "previous" ? "Previous page" : "Next page";
-  const icon = direction === "previous" ? <ChevronLeft size={18} /> : <ChevronRight size={18} />;
+  const icon = direction === "previous" ? <ChevronLeft size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />;
   const text = direction === "previous" ? "Previous" : "Next";
-  const classes = "inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-full border border-[var(--line)] px-2 transition sm:min-w-24 sm:px-3";
+  const classes = "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-[var(--line)] px-2 transition sm:min-w-24 sm:px-3";
   if (disabled) {
     return <span aria-disabled="true" aria-label={label} className={`${classes} cursor-not-allowed text-[var(--muted)] opacity-45`}>{icon}<span className="hidden text-xs font-semibold sm:inline">{text}</span></span>;
   }

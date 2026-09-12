@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { shouldBypassImageOptimization } from "@/lib/image-source";
@@ -18,7 +18,7 @@ export function ProductCard({
   const image = product.images[0];
 
   return (
-    <article className="card group flex h-[317px] w-[282px] shrink-0 snap-start flex-col gap-2 p-4 sm:w-auto">
+    <article className="card group flex min-h-[337px] w-[282px] shrink-0 snap-start flex-col gap-2 p-4 sm:w-auto">
       <div className="relative">
       <Link href={`/shop/${product.slug}`} className="block">
         <div className="relative h-[190px] overflow-hidden rounded-xl bg-[var(--subtle)]">
@@ -30,7 +30,7 @@ export function ProductCard({
               loading={eager ? "eager" : "lazy"}
               unoptimized={shouldBypassImageOptimization(image.url)}
               className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              sizes="(min-width: 1280px) 300px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 250px"
             />
           ) : (
             <span className="absolute inset-0 grid place-items-center text-[var(--muted)]">
@@ -56,7 +56,7 @@ export function ProductCard({
       >
         {product.name}
       </Link>
-      <div className="mt-auto flex h-6 items-center justify-between gap-3 text-sm font-semibold text-[var(--brand)]">
+      <div className="mt-auto flex min-h-11 items-center justify-between gap-3 text-sm font-semibold text-[var(--brand)]">
         <span>{formatPrice(product.priceCents, product.currency)}</span>
         <ProductCardCartButton
           productId={product.id}

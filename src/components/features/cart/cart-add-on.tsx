@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import { useAddCartItem } from "@/hooks/use-cart";
 import { formatMoney } from "@/lib/format-money";
 import { shouldBypassImageOptimization } from "@/lib/image-source";

@@ -3,6 +3,7 @@ import type { ContributionCause } from "./contribution.types";
 export type AdminImpactStatus = "all" | "pending_verification" | "verified";
 
 export interface AdminImpactItem {
+  currency?: string;
   id: string;
   orderId: string;
   userId: string;

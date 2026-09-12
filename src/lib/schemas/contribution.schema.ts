@@ -11,6 +11,7 @@ const contribution = z.object({
   id: z.string().min(1),
   orderId: z.string().min(1),
   cause,
+  currency: z.string().regex(/^[A-Z]{3}$/).default("USD"),
   amountCents: z.number().int().nonnegative(),
   rewardPointsEarned: z.number().int().nonnegative(),
   treeId: z.string().min(1).nullable(),
@@ -31,6 +32,7 @@ const tree = z.object({
 });
 
 export const rewardVoucherSchema = z.object({
+  currency: z.string().regex(/^[A-Z]{3}$/).default("GBP"),
   id: z.string().min(1),
   code: z.string().min(1),
   discountCents: z.number().int().positive(),

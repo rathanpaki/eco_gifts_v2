@@ -44,7 +44,7 @@ export function ChoiceGroup(props: {
             key={choice.value}
             aria-pressed={active}
             onClick={() => toggle(choice.value)}
-            className={`rounded-full border px-[14px] py-[10px] text-sm font-medium ${
+            className={`min-h-11 rounded-full border px-[14px] py-[10px] text-sm font-medium ${
               active
                 ? "border-[#b5c9b6] bg-[#eef4ee] font-semibold text-[var(--brand)]"
                 : "border-[var(--line)] text-[var(--muted)]"
@@ -78,15 +78,11 @@ export function PreferenceSwitch(props: {
         aria-checked={props.checked}
         aria-label={props.label}
         onClick={() => props.onChange(!props.checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-          props.checked ? "bg-[var(--brand)]" : "bg-[#e9e7df]"
-        }`}
+        className="relative grid min-h-11 w-12 shrink-0 place-items-center rounded-lg"
       >
-        <span
-          className={`absolute top-1 size-5 rounded-full bg-white transition-[left] ${
-            props.checked ? "left-6" : "left-1"
-          }`}
-        />
+        <span aria-hidden="true" className={`relative block h-7 w-12 rounded-full transition-colors ${props.checked ? "bg-[var(--brand)]" : "bg-[#858f86]"}`}>
+          <span className={`absolute top-1 size-5 rounded-full bg-white transition-[left] ${props.checked ? "left-6" : "left-1"}`} />
+        </span>
       </button>
     </div>
   );

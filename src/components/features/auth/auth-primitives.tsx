@@ -6,10 +6,12 @@ import type { InputHTMLAttributes, ReactNode } from "react";
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;
+  error?: string;
 };
 
 export function AuthField({
   hint,
+  error,
   label,
   type = "text",
   ...props
@@ -20,7 +22,7 @@ export function AuthField({
     <label className="auth-field">
       <span>{label}</span>
       <span className="auth-input-control">
-        <input {...props} type={password && visible ? "text" : type} />
+        <input {...props} aria-invalid={Boolean(error)} aria-describedby={error ? `${props.name}-error` : hint ? `${props.name}-hint` : undefined} type={password && visible ? "text" : type} />
         {password ? (
           <button
             type="button"
@@ -31,7 +33,8 @@ export function AuthField({
           </button>
         ) : null}
       </span>
-      {hint ? <small>{hint}</small> : null}
+      {hint ? <small id={`${props.name}-hint`}>{hint}</small> : null}
+      {error ? <small id={`${props.name}-error`} className="text-red-700" role="alert">{error}</small> : null}
     </label>
   );
 }

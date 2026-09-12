@@ -7,7 +7,7 @@ export function proxy(request: NextRequest) {
   if (!protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path))) return NextResponse.next();
   if (request.cookies.has(sessionCookieName)) return NextResponse.next();
   const signInUrl = new URL("/sign-in", request.url);
-  signInUrl.searchParams.set("next", request.nextUrl.pathname);
+  signInUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
   return NextResponse.redirect(signInUrl);
 }
 

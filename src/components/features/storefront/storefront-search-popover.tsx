@@ -2,36 +2,23 @@
 
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
-import { searchPublicProducts } from "@/services/catalog-search.service";
+import { motion, useIsPresent } from "motion/react";
+import { useState } from "react";
+import { useCatalogSearch } from "@/hooks/use-catalog-search";
 import type { PublicProduct } from "@/types/catalog";
 
 export function StorefrontSearchPopover() {
+  const present = useIsPresent();
   const [term, setTerm] = useState("");
-  const [items, setItems] = useState<PublicProduct[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { items, loading, error, retry } = useCatalogSearch(term);
   const clean = term.trim();
 
-  useEffect(() => {
-    if (clean.length < 2) return;
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      searchPublicProducts(clean, controller.signal)
-        .then(setItems)
-        .catch((error: unknown) => {
-          if (error instanceof Error && error.name !== "AbortError") setItems([]);
-        })
-        .finally(() => setLoading(false));
-    }, 220);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [clean]);
 
   return (
     <motion.div
+      id="storefront-gift-search"
+      aria-hidden={!present}
+      inert={!present}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       className="pointer-events-none absolute inset-x-0 top-full px-5"
       exit={{ opacity: 0, scale: 0.98, y: -10 }}
@@ -51,29 +38,29 @@ export function StorefrontSearchPopover() {
           id="header-gift-search"
           name="search"
           value={term}
-          onChange={(event) => {
-            const value = event.target.value;
-            setTerm(value);
-            setLoading(value.trim().length >= 2);
-            if (value.trim().length < 2) setItems([]);
-          }}
+          onChange={(event) => setTerm(event.target.value)}
           autoFocus
           maxLength={80}
           placeholder="Search gifts"
           className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
         />
         <input type="hidden" name="sort" value="newest" />
-        <button className="text-xs font-semibold text-[var(--brand)]">
+        <button className="min-h-11 text-xs font-semibold text-[var(--brand)]">
           Search
         </button>
         {clean.length >= 2 ? (
           <motion.div
             animate={{ opacity: 1, y: 0 }}
-            className="glass-panel absolute inset-x-0 top-[58px] overflow-hidden rounded-2xl p-2"
+            className="glass-panel absolute inset-x-0 top-[58px] overflow-y-auto overscroll-contain rounded-2xl p-2"
+            style={{ maxHeight: "max(80px, calc(var(--storefront-panel-room, 60dvh) - 70px))" }}
+            role="region"
+            aria-label="Gift search suggestions"
             initial={{ opacity: 0, y: -8 }}
           >
             {loading ? (
               <p className="px-3 py-4 text-sm text-[var(--muted)]">Searching…</p>
+            ) : error ? (
+              <div className="px-3 py-3 text-sm"><p role="alert">Search is temporarily unavailable.</p><button type="button" className="min-h-11 font-semibold text-[var(--brand)]" onClick={() => void retry()}>Try search again</button></div>
             ) : items.length ? (
               <>
                 {items.map((item) => (

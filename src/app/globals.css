@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./promotions.css";
 @import "./feedback.css";
+@import "./button-feedback.css";
+@import "./customer-accessibility.css";
 
 :root {
   --brand: #3d5540;

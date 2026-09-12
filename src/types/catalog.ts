@@ -23,6 +23,7 @@ export interface PublicProduct {
   inStock: boolean;
   lowStock: boolean;
   personalizationAvailable: boolean;
+  plasticFree?: boolean;
   ecoScore: number;
   ecoEvidence: {
     materialsVerified: boolean;
@@ -37,6 +38,7 @@ export interface PublicProduct {
 }
 
 export interface PublicProductPage {
+  categories?: string[];
   items: PublicProduct[];
   nextCursor: string | null;
   page: number;
@@ -52,6 +54,7 @@ export interface PublicProductQuery {
   minPriceCents?: number;
   maxPriceCents?: number;
   personalizable?: boolean;
+  plasticFree?: boolean;
   sort?: CatalogSort;
   cursor?: string;
   page?: number;

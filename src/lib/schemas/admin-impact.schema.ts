@@ -13,6 +13,7 @@ export const adminImpactItemSchema = z.object({
   customerName: z.string().min(1).nullable(),
   customerEmail: z.string().email().nullable(),
   cause,
+  currency: z.string().regex(/^[A-Z]{3}$/).default("USD"),
   amountCents: z.number().int().nonnegative(),
   rewardPointsEarned: z.number().int().nonnegative(),
   treeId: z.string().min(1).nullable(),

@@ -5,6 +5,14 @@ const apiUrl = new URL(
 );
 const apiOrigin = apiUrl.origin;
 const apiProtocol = apiUrl.protocol === "https:" ? "https" : "http";
+const firebaseAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() ?? "";
+const firebaseAuthOrigin = /^[a-z0-9-]+\.firebaseapp\.com$/i.test(firebaseAuthDomain)
+  ? `https://${firebaseAuthDomain}`
+  : "";
+const emulatorUrl = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL ?? "";
+const localEmulator = process.env.NODE_ENV === "development"
+  && process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.startsWith("demo-")
+  && /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(emulatorUrl) ? emulatorUrl : "";
 
 const nextConfig: NextConfig = {
   images: {
@@ -33,7 +41,7 @@ const nextConfig: NextConfig = {
     return [{
       source: "/(.*)",
       headers: [
-        { key: "Content-Security-Policy", value: `default-src 'self'; script-src 'self' 'unsafe-inline'${developmentEval}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${apiOrigin} https://*.googleusercontent.com https://firebasestorage.googleapis.com https://storage.googleapis.com; font-src 'self' data:; connect-src 'self' ${apiOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` },
+        { key: "Content-Security-Policy", value: `default-src 'self'; script-src 'self' https://apis.google.com 'unsafe-inline'${developmentEval}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${apiOrigin} https://*.googleusercontent.com https://firebasestorage.googleapis.com https://storage.googleapis.com; font-src 'self' data:; connect-src 'self' ${localEmulator} ${apiOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.googleapis.com; frame-src 'self' ${firebaseAuthOrigin}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },

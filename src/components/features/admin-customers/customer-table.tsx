@@ -23,7 +23,7 @@ export function CustomerTable({
           <tr>
             <th>Customer</th>
             <th>Orders</th>
-            <th>Lifetime value</th>
+            <th>GBP lifetime value</th>
             <th>Last order</th>
             <th>Marketing</th>
             <th>Impact</th>
@@ -39,7 +39,7 @@ export function CustomerTable({
                 </Link>
               </td>
               <td>{customer.orderCount}</td>
-              <td>{formatMoney(customer.lifetimeValueCents, "USD")}</td>
+              <td>{formatMoney(customer.lifetimeValueCents, "GBP")}</td>
               <td>
                 {customer.lastOrderAt
                   ? date(customer.lastOrderAt)

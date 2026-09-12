@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import Link from "next/link";
 import { Check, Heart } from "lucide-react";
 import { useAddCartItem } from "@/hooks/use-cart";
@@ -17,7 +17,7 @@ export function WishlistCard({ product }: { product: PublicProduct }) {
   const customized = product.savedCustomization;
   const imageUrl = customized ? customizationPreviewUrl(customized.previewPath) : image?.url;
   return (
-    <article className="glass-panel interactive-card relative h-[317px] min-w-0 rounded-2xl p-[14px]">
+    <article className="glass-panel interactive-card relative min-h-[337px] min-w-0 rounded-2xl p-[14px]">
       <Link
         href={productHref(product)}
         className="relative block h-[190px] overflow-hidden rounded-xl bg-[var(--subtle)]"
@@ -47,7 +47,7 @@ export function WishlistCard({ product }: { product: PublicProduct }) {
       </p>
       <Link
         href={productHref(product)}
-        className="mt-2 block truncate text-sm font-semibold"
+        className="mt-2 block break-words text-sm font-semibold"
       >
         {product.name}
       </Link>
@@ -59,17 +59,17 @@ export function WishlistCard({ product }: { product: PublicProduct }) {
           onClick={() => add.mutate({ productId: product.id, quantity: 1, customizationId: customized?.id })}
           className="flex min-h-11 items-center gap-1 font-semibold text-[var(--brand)] disabled:opacity-50"
         >
-          {add.isSuccess ? (
+          {!product.inStock ? "Out of stock" : add.isPending ? "Adding…" : add.isSuccess ? (
             <>
               <Check size={14} aria-hidden="true" /> Added
             </>
           ) : (
-            <>Add to cart</>
+            <>Add to bag</>
           )}
         </button>
       </div>
       {add.error || remove.error ? (
-        <p className="absolute inset-x-3 bottom-1 text-[10px] text-red-700">
+        <p role="alert" className="mt-3 text-xs leading-5 text-red-700">
           {(add.error ?? remove.error)?.message}
         </p>
       ) : null}

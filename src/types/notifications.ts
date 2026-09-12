@@ -1,4 +1,4 @@
-export type NotificationCategory = "orders" | "reminders" | "impact";
+export type NotificationCategory = "orders" | "reminders" | "impact" | "collections";
 
 export interface AccountNotification {
   id: string;

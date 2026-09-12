@@ -8,17 +8,18 @@ export function NotificationSidebar(props: { preferences?: GiftPreferences }) {
       <section className="glass-panel rounded-[20px] p-5">
         <h2 className="serif text-xl">Stay in control</h2>
         <p className="mt-2 text-xs leading-[17px] text-[var(--muted)]">
-          Choose which updates reach your inbox and which stay here.
+          Choose which updates appear here in your account.
         </p>
         <div className="mt-4 divide-y divide-[var(--line)] border-t border-[var(--line)]">
           <PreferenceValue label="Order updates" value="On" />
+          <PreferenceValue label="New gifts" value={props.preferences ? props.preferences.newCollectionUpdates ? "On" : "Off" : "Unavailable"} />
           <PreferenceValue
             label="Gift reminders"
-            value={props.preferences?.occasionReminders ? "On" : "Off"}
+            value={props.preferences ? props.preferences.occasionReminders ? "On" : "Off" : "Unavailable"}
           />
           <PreferenceValue
             label="Impact reports"
-            value={props.preferences?.impactMilestones ? "Monthly" : "Off"}
+            value={props.preferences ? props.preferences.impactMilestones ? "On" : "Off" : "Unavailable"}
           />
         </div>
         <Link
@@ -31,15 +32,14 @@ export function NotificationSidebar(props: { preferences?: GiftPreferences }) {
 
       <section className="glass-panel grid min-h-[304px] justify-items-center rounded-[20px] p-7 text-center">
         <Bell aria-hidden="true" className="text-[var(--brand)]" size={40} />
-        <h2 className="serif mt-2 text-[22px]">You’re all caught up</h2>
+        <h2 className="serif mt-2 text-[22px]">Your account updates</h2>
         <p className="mt-1 text-xs leading-[17px] text-[var(--muted)]">
-          Read notifications stay available for 30 days, then archive
-          automatically.
+          Recent orders, saved occasions and enabled gift or impact updates appear here.
         </p>
         <div className="mt-5 w-full rounded-[14px] bg-[#eef4ee] p-4 text-left">
           <p className="text-[10px] font-semibold text-[var(--brand)]">Tip</p>
           <p className="mt-1 text-[11px] text-[var(--muted)]">
-            Keyboard shortcut: Shift + M marks all as read.
+            Use Mark all as read to clear your unread notification count.
           </p>
         </div>
       </section>

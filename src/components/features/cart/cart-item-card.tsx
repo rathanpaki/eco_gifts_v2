@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
 import { useRemoveCartItem, useUpdateCartItem } from "@/hooks/use-cart";

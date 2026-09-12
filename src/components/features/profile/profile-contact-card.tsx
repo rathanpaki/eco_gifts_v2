@@ -9,6 +9,11 @@ import {
   useUploadAccountPhoto,
 } from "@/hooks/use-account-profile";
 import type { AccountProfile } from "@/types/account-profile";
+import { FormField } from "@/components/ui/form-field";
+import { useFormValidation } from "@/hooks/use-form-validation";
+import { useDiscardChanges } from "@/hooks/use-discard-changes";
+import { useUnsavedLinks } from "@/hooks/use-unsaved-links";
+import { profileInputSchema } from "@/lib/schemas/profile-input.schema";
 import { PhoneVerificationCard } from "./phone-verification-card";
 
 export function ProfileContactCard({ profile }: { profile: AccountProfile }) {
@@ -20,12 +25,19 @@ export function ProfileContactCard({ profile }: { profile: AccountProfile }) {
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [photoInputError, setPhotoInputError] = useState<string>();
 
+  const validation = useFormValidation();
+  const dirty = displayName !== profile.displayName || phone !== (profile.phone ?? "");
+  const confirmLeave = useDiscardChanges(dirty, "profile", update.isPending || photo.isPending);
+  useUnsavedLinks(dirty, confirmLeave);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    update.mutate(
-      { displayName: displayName.trim(), phone: phone.trim() || undefined },
-      { onSuccess: () => router.refresh() },
-    );
+    if (update.isPending) return;
+    const data = validation.validate(profileInputSchema, { displayName, phone: phone.trim() }, event.currentTarget);
+    if (!data) return;
+    update.mutate(data, { onSuccess: () => {
+      setDisplayName(data.displayName); setPhone(data.phone ?? ""); router.refresh();
+    } });
   }
 
   return (
@@ -75,40 +87,35 @@ export function ProfileContactCard({ profile }: { profile: AccountProfile }) {
           </button>
         </div>
       </div>
-      <form onSubmit={submit} className="mt-6">
+      <form onSubmit={submit} noValidate className="mt-6" onChange={event => validation.clear(event.target instanceof HTMLInputElement ? event.target.name : "")}>
         <h2 className="serif text-[24px]">Personal information</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="Full name" value={displayName} onChange={setDisplayName} />
-          <Field label="Phone number" type="tel" value={phone} onChange={setPhone} />
-          <Field label="Email address" value={profile.email ?? ""} disabled onChange={() => undefined} />
+          <FormField name="displayName" label="Full name" autoComplete="name" maxLength={100} required disabled={update.isPending} error={validation.errors.displayName} value={displayName} onChange={event => setDisplayName(event.target.value)} />
+          <FormField name="phone" label="Phone number (optional)" type="tel" autoComplete="tel" maxLength={24} disabled={update.isPending} error={validation.errors.phone} value={phone} onChange={event => setPhone(event.target.value)} />
+          <FormField name="email" label="Email address" value={profile.email ?? ""} disabled />
         </div>
         <div className="mt-4">
           <PhoneVerificationCard phone={phone} />
         </div>
         <button
           type="submit"
-          disabled={update.isPending || displayName.trim().length < 2}
+          disabled={update.isPending}
           className="premium-action mt-5 h-11 rounded-xl bg-[var(--brand)] px-6 text-sm font-semibold text-white disabled:opacity-50"
         >
           {update.isPending ? "Saving..." : "Save profile"}
         </button>
+        {dirty ? <button type="button" disabled={update.isPending || photo.isPending} className="ml-3 mt-3 min-h-11 rounded-xl border border-[var(--line)] px-4 text-sm"
+          onClick={() => void confirmLeave(() => { setDisplayName(profile.displayName); setPhone(profile.phone ?? ""); })}>Discard changes</button> : null}
+        {dirty ? <p className="mt-3 text-xs text-[var(--muted)]" role="status">You have unsaved profile changes.</p> : null}
         <MutationState
           error={photoInputError ?? update.error?.message ?? photo.error?.message}
-          saved={update.isSuccess || photo.isSuccess}
+          saved={!dirty && (update.isSuccess || photo.isSuccess)}
         />
       </form>
     </section>
   );
 }
 
-function Field(props: { disabled?: boolean; label: string; onChange: (value: string) => void; type?: string; value: string }) {
-  return (
-    <label className="text-[13px] font-semibold">
-      {props.label}
-      <input disabled={props.disabled} type={props.type ?? "text"} value={props.value} onChange={(event) => props.onChange(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 text-[15px] font-normal disabled:text-[var(--muted)]" />
-    </label>
-  );
-}
 function MutationState({ error, saved }: { error?: string; saved: boolean }) {
   if (error) return <p className="mt-3 text-xs text-red-700" role="alert">{error}</p>;
   return saved ? <p className="mt-3 text-xs text-[var(--brand)]" role="status">Profile saved.</p> : null;

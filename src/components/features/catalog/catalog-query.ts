@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeCatalogQuery } from "./catalog-normalize";
 import type { PublicProductQuery } from "@/types/catalog";
 import { productOccasionValues } from "@/types/product-occasion";
 
@@ -30,6 +31,7 @@ const querySchema = z.object({
   occasion: z.preprocess(firstString, z.enum(productOccasionValues).optional()),
   minPriceCents: optionalInteger,
   maxPriceCents: optionalInteger,
+  plasticFree: z.preprocess(firstString, z.enum(["true", "false"]).optional()),
   personalizable: z.preprocess(
     firstString,
     z.enum(["true", "false"]).optional(),
@@ -51,6 +53,7 @@ export function parseCatalogQuery(
   if (!result.success) return { sort: "newest", page: 1, limit: 12 };
   return normalizeCatalogQuery({
     ...result.data,
+    plasticFree: result.data.plasticFree === undefined ? undefined : result.data.plasticFree === "true",
     personalizable:
       result.data.personalizable === undefined
         ? undefined
@@ -85,6 +88,7 @@ export function shopHref(
     const value = next[key];
     if (value !== undefined) params.set(key, String(value));
   }
+  if (next.plasticFree !== undefined) params.set("plasticFree", String(next.plasticFree));
   if (next.page && next.page > 1) params.set("page", String(next.page));
   if (next.personalizable !== undefined) {
     params.set("personalizable", String(next.personalizable));
@@ -93,32 +97,4 @@ export function shopHref(
   return queryString ? `/shop?${queryString}` : "/shop";
 }
 
-export function normalizeCatalogQuery(
-  query: PublicProductQuery,
-): PublicProductQuery {
-  const next = { ...query };
-  if (next.sort === "featured") next.sort = "newest";
-  const hasPrice =
-    next.minPriceCents !== undefined || next.maxPriceCents !== undefined;
-  if (next.occasion) {
-    next.search = undefined;
-    next.category = undefined;
-    next.minPriceCents = undefined;
-    next.maxPriceCents = undefined;
-    next.personalizable = undefined;
-    if (next.sort === "name-asc") next.sort = "newest";
-    return next;
-  }
-  const hasFacet = Boolean(
-    next.search || next.category || next.personalizable !== undefined,
-  );
-  if (hasPrice && next.sort !== "price-asc" && next.sort !== "price-desc") {
-    next.sort = "price-asc";
-  } else if (
-    hasFacet &&
-    next.sort === "name-asc"
-  ) {
-    next.sort = "newest";
-  }
-  return next;
-}
+export { normalizeCatalogQuery } from "./catalog-normalize";

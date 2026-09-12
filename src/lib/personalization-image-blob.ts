@@ -1,5 +1,15 @@
 const MAX_EDGE = 480;
 
+export async function personalizationImageDataUrl(src: string): Promise<string> {
+  const blob = await personalizationImageBlob(src);
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("The image could not be prepared for browser storage."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function personalizationImageBlob(src: string): Promise<Blob> {
   const image = await loadImage(src);
   const ratio = Math.min(1, MAX_EDGE / image.width, MAX_EDGE / image.height);

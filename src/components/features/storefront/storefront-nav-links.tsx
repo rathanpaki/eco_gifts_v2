@@ -93,6 +93,7 @@ function isActive(href: string, path: string) {
 const accountLinks = [
   ["Overview", "/account"], ["Orders", "/account/orders"],
   ["Addresses", "/account/addresses"], ["Preferences", "/account/preferences"],
+  ["Gift profiles", "/account/gift-profiles"],
   ["Impact", "/account/impact"], ["Notifications", "/account/notifications"],
   ["Profile & privacy", "/account/settings"],
 ] as const;

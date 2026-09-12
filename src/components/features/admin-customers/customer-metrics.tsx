@@ -25,8 +25,8 @@ export function CustomerMetrics({
     },
     {
       label: "Average order value",
-      value: formatMoney(metrics.averageOrderValueCents, "USD"),
-      meta: "Completed orders",
+      value: formatMoney(metrics.averageOrderValueCents, "GBP"),
+      meta: "Completed GBP orders only",
     },
   ];
   return (

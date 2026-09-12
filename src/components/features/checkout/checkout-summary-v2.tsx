@@ -9,19 +9,18 @@ interface CheckoutSummaryProps {
   payment: PaymentPresentation;
   quote: CheckoutQuote;
   stage: CheckoutStage;
+  onRemoveDiscount?: () => void;
+  pending?: boolean;
 }
 
 export function CheckoutSummary({
   payment,
   quote,
   stage,
+  onRemoveDiscount,
+  pending = false,
 }: CheckoutSummaryProps) {
-  const early = stage === "shipping";
-  const showPackaging = stage !== "shipping";
-  const showImpact = ["impact", "payment", "review"].includes(stage);
-  const summaryTotal = early
-    ? quote.subtotalCents + quote.personalizationCents
-    : quote.totalCents;
+  const summaryTotal = quote.totalCents;
   return (
     <aside
       className="glass-panel min-h-[500px] rounded-[20px] p-7"
@@ -32,7 +31,7 @@ export function CheckoutSummary({
         {quote.items.map((item) => (
           <SummaryRow
             key={item.itemId}
-            label={`${item.name}${item.customization ? " + personalization" : ""}`}
+            label={`${item.quantity} × ${item.name}`}
             value={formatMoney(item.lineTotalCents, quote.currency)}
           />
         ))}
@@ -44,19 +43,10 @@ export function CheckoutSummary({
         ) : null}
         <SummaryRow
           label="Delivery"
-          value={
-            early
-              ? "Calculated next"
-              : optionPrice(quote.delivery.priceCents, quote.currency)
-          }
+          value={optionPrice(quote.delivery.priceCents, quote.currency)}
         />
-        {showPackaging ? (
-          <SummaryRow
-            label="Packaging"
-            value={optionPrice(quote.packaging.priceCents, quote.currency)}
-          />
-        ) : null}
-        {showImpact && quote.ecoContribution ? (
+        <SummaryRow label="Packaging" value={optionPrice(quote.packaging.priceCents, quote.currency)} />
+        {quote.ecoContribution ? (
           <SummaryRow
             label={quote.ecoContribution.cause}
             value={formatMoney(
@@ -71,7 +61,7 @@ export function CheckoutSummary({
             value={`−${formatMoney(quote.promotionDiscount.amountCents, quote.currency)}`}
           />
         ) : null}
-        {showImpact && quote.rewardDiscount ? (
+        {quote.rewardDiscount ? (
           <SummaryRow
             label={`Reward · ${quote.rewardDiscount.code}`}
             value={`−${formatMoney(quote.rewardDiscount.amountCents, quote.currency)}`}
@@ -80,12 +70,16 @@ export function CheckoutSummary({
       </div>
       <div className="mt-[18px] border-t border-[var(--line)] pt-[18px]">
         <div className="flex items-start justify-between gap-4 font-semibold">
-          <span className="text-base">{early ? "Subtotal" : "Total"}</span>
+          <span className="text-base">{stage === "review" ? "Total to pay" : "Current total"}</span>
           <span className="text-xl">
             {formatMoney(summaryTotal, quote.currency)}
           </span>
         </div>
       </div>
+      {onRemoveDiscount && (quote.promotionDiscount || quote.rewardDiscount) ? (
+        <button type="button" disabled={pending} onClick={onRemoveDiscount} className="mt-3 min-h-11 text-xs font-semibold text-[var(--brand)] underline underline-offset-4 disabled:opacity-50">Remove applied discount</button>
+      ) : null}
+      <p className="mt-3 text-xs leading-5 text-[var(--muted)]">Includes the delivery and packaging currently selected. Optional changes update this total before you place the order.</p>
       <SummaryNotice payment={payment} quote={quote} stage={stage} />
     </aside>
   );
@@ -101,7 +95,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 }
 
 function SummaryNotice({ payment, quote, stage }: CheckoutSummaryProps) {
-  let title = "Packaging and delivery are next";
+  let title = "Your choices, clearly priced";
   let copy = "Compare price, timing, and estimated impact.";
   if (stage === "packaging") {
     title = `Estimated ${quote.impact.co2SavedKg} kg CO₂e reduction`;

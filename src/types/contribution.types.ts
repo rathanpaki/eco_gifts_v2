@@ -2,6 +2,7 @@ export type ContributionCause =
   "Tree Planting" | "Carbon Offset" | "Wildlife Conservation";
 
 export interface EcoContribution {
+  currency?: string;
   id: string;
   userId?: string;
   cause: ContributionCause;
@@ -42,6 +43,7 @@ export interface RewardDiscount {
 }
 
 export interface RewardVoucher {
+  currency?: string;
   id: string;
   code: string;
   discountCents: number;

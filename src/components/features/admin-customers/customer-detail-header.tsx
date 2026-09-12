@@ -14,8 +14,8 @@ export function CustomerDetailHeader({
   );
   const cards = [
     [
-      "Lifetime value",
-      formatMoney(customer.lifetimeValueCents, "USD"),
+      "GBP lifetime value",
+      formatMoney(customer.lifetimeValueCents, "GBP"),
       `${customer.completedOrderCount} completed orders`,
     ],
     [

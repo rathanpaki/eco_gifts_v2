@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useGiftPreferences } from "@/hooks/use-gift-preferences";
 import {
   useMarkAllNotificationsRead,
   useNotifications,
 } from "@/hooks/use-notifications";
 import type { NotificationCategory } from "@/types/notifications";
+import { toast } from "sonner";
+import { RequestError } from "@/components/ui/request-error";
+import { collectionState } from "@/lib/collection-state";
 import { LogoDrawLoader } from "@/components/ui/logo-draw-loader";
 import { NotificationFeed } from "./notification-feed";
 import { NotificationSidebar } from "./notification-sidebar";
@@ -17,6 +20,7 @@ const filters: { label: string; value: Filter }[] = [
   { label: "Orders", value: "orders" },
   { label: "Reminders", value: "reminders" },
   { label: "Impact", value: "impact" },
+  { label: "New gifts", value: "collections" },
 ];
 
 export function NotificationsPage() {
@@ -32,13 +36,14 @@ export function NotificationsPage() {
     [feed.data?.items, filter],
   );
 
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      if (event.shiftKey && event.key.toLowerCase() === "m") mark.mutate();
-    };
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
-  }, [mark]);
+  const state = collectionState(feed, items.length);
+  function markAll() {
+    if (!feed.data?.unreadCount || mark.isPending) return;
+    mark.mutate(undefined, {
+      onSuccess: () => toast.success("Notifications marked as read"),
+      onError: () => toast.error("We couldn’t update your notifications", { description: "Please try Mark all read again." }),
+    });
+  }
 
   return (
     <section>
@@ -57,14 +62,14 @@ export function NotificationsPage() {
         <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={() => mark.mutate()}
+            onClick={markAll}
             disabled={!feed.data?.unreadCount || mark.isPending}
             className="glass-soft premium-action h-11 w-[142px] rounded-xl text-[13px] font-semibold text-[var(--brand)] disabled:opacity-50"
           >
             {mark.isPending ? "Updating..." : "Mark all read"}
           </button>
-          <span className="rounded-full bg-[#f7eee7] px-3 py-2 text-xs font-semibold text-[#c98b3c]">
-            ● {feed.data?.unreadCount ?? 0} unread
+          <span role="status" className="rounded-full bg-[#f7eee7] px-3 py-2 text-xs font-semibold text-[#81551f]">
+            {feed.data ? `${feed.data.unreadCount} unread` : state === "loading" ? "Loading…" : "Unavailable"}
           </span>
         </div>
       </header>
@@ -76,7 +81,7 @@ export function NotificationsPage() {
             key={choice.value}
             onClick={() => setFilter(choice.value)}
             aria-pressed={filter === choice.value}
-            className={`h-9 rounded-full border px-5 text-xs font-medium ${
+            className={`min-h-11 rounded-full border px-5 text-xs font-medium ${
               filter === choice.value
                 ? "border-[#b5c9b6] bg-[#eef4ee] text-[var(--brand)]"
                 : "border-[var(--line)] bg-white text-[var(--muted)]"
@@ -87,18 +92,17 @@ export function NotificationsPage() {
         ))}
       </div>
 
-      {feed.isPending ? (
-        <LogoDrawLoader className="mt-4" label="Loading notifications" />
-      ) : feed.error ? (
-        <p className="mt-4 rounded-2xl bg-red-50 p-5 text-sm text-red-800">
-          {feed.error.message}
-        </p>
-      ) : (
+      {mark.error ? <p role="alert" className="mt-3 text-sm text-red-700">Your notifications could not be marked as read. Please try again.</p> : null}
+      {state === "loading" ? <LogoDrawLoader className="mt-4" label="Loading notifications" /> : null}
+      {feed.isError || state === "error" ? <RequestError className="mt-4" title="We couldn’t refresh notifications"
+        message={feed.data ? "Your last loaded updates are still shown below." : undefined}
+        retry={() => feed.refetch()} pending={feed.isFetching} /> : null}
+      {feed.data ? (
         <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,680px)_316px]">
-          <NotificationFeed items={items} />
+          <NotificationFeed items={items} filtered={filter !== "all"} onClearFilter={() => setFilter("all")} />
           <NotificationSidebar preferences={preferences.data} />
         </div>
-      )}
+      ) : null}
     </section>
   );
 }

@@ -35,10 +35,12 @@ export function useCheckoutAddress(addresses: AccountAddress[]) {
     setAddress(toForm(preferred));
   }, [addresses]);
   function change(value: AddressFormValues) {
+    initialized.current = true;
     setSelectedAddressId(undefined);
     setAddress(value);
   }
   function select(value: AccountAddress) {
+    initialized.current = true;
     setSelectedAddressId(value.id);
     setAddress(toForm(value));
     setErrors({});

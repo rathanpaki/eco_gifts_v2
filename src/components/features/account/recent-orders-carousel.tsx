@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
@@ -14,11 +14,11 @@ export function RecentOrdersCarousel({ orders }: { orders: OrderSummary[] }) {
   const order = orders[activeIndex];
   const multiple = orders.length > 1;
   return (
-    <section aria-label="Recent orders">
+    <section aria-label="Recent orders" aria-roledescription="carousel">
       {multiple ? (
         <div className="mb-3 flex items-center justify-between gap-4">
           <p className="text-xs font-semibold text-[var(--muted)]">
-            Recent active orders · {activeIndex + 1} of {orders.length}
+            Recent orders · {activeIndex + 1} of {orders.length}
           </p>
           <div className="flex gap-2">
             <CarouselButton
@@ -38,18 +38,16 @@ export function RecentOrdersCarousel({ orders }: { orders: OrderSummary[] }) {
       ) : null}
       <OrderSlide key={order.id} order={order} />
       {multiple ? (
-        <div className="mt-3 flex justify-center gap-2" aria-label="Choose an order">
+        <div className="mt-3 flex flex-wrap justify-center gap-0" aria-label="Choose an order">
           {orders.map((value, position) => (
             <button
               key={value.id}
               type="button"
               aria-label={`Show order ${position + 1}`}
-              aria-current={position === index}
+              aria-current={position === activeIndex ? "true" : undefined}
               onClick={() => setIndex(position)}
-              className={`h-2 rounded-full transition-all ${
-                position === activeIndex ? "w-6 bg-[var(--brand)]" : "w-2 bg-[#cfd7cf]"
-              }`}
-            />
+              className="grid size-11 place-items-center rounded-full"
+            ><span aria-hidden="true" className={`h-2 rounded-full ${position === activeIndex ? "w-6 bg-[var(--brand)]" : "w-2 bg-[#7d8b7e]"}`} /></button>
           ))}
         </div>
       ) : null}
@@ -92,8 +90,8 @@ function OrderSlide({ order }: { order: OrderSummary }) {
           </p>
         </div>
         <Link
-          href={`/orders/${order.id}`}
-          className="col-span-2 flex min-h-11 items-center justify-center rounded-xl border border-[#b5c9b6] text-xs font-semibold text-[var(--brand)] sm:col-auto sm:ml-auto sm:min-h-0 sm:border-0"
+          href={`/orders/${order.id}/tracking`}
+          className="col-span-2 flex min-h-11 items-center justify-center rounded-xl border border-[#b5c9b6] text-xs font-semibold text-[var(--brand)] sm:col-auto sm:ml-auto sm:px-3 sm:border-0"
         >
           Track order
         </Link>
@@ -112,7 +110,7 @@ function CarouselButton(props: {
       type="button"
       aria-label={props.label}
       onClick={props.onClick}
-      className="grid size-11 place-items-center rounded-[10px] border border-[var(--line)] bg-[var(--page)] text-[var(--brand)] sm:size-9"
+      className="grid size-11 place-items-center rounded-[10px] border border-[var(--line)] bg-[var(--page)] text-[var(--brand)]"
     >
       {props.children}
     </button>
@@ -123,7 +121,7 @@ function NoOrders() {
   return (
     <article className="rounded-[18px] border border-[var(--line)] p-6">
       <h2 className="serif text-xl">No orders yet</h2>
-      <Link href="/shop" className="mt-3 inline-block text-sm font-semibold text-[var(--brand)]">
+      <Link href="/shop" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--brand)]">
         Explore gifts
       </Link>
     </article>

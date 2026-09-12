@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
 import { shouldBypassImageOptimization } from "@/lib/image-source";
 import { formatMoney } from "@/lib/format-money";
 import type { AdminOrder } from "@/types/admin-order";

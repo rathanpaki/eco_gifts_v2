@@ -13,15 +13,17 @@ const sortOptions = [
 export function CatalogControls({
   query,
   count,
+  categories = [],
 }: {
   query: PublicProductQuery;
   count: number;
+  categories?: string[];
 }) {
-  const underFifty = query.maxPriceCents === 5000;
+  const underFifty = query.maxPriceCents === 4999 && query.minPriceCents === undefined;
   const personalizable = query.personalizable === true;
-  const plasticFree = query.search?.toLowerCase() === "plastic-free";
+  const plasticFree = query.plasticFree === true;
   const unfiltered =
-    !query.search && !query.category && !underFifty && !personalizable;
+    !query.search && !query.category && !query.occasion && query.maxPriceCents === undefined && query.minPriceCents === undefined && !personalizable && !plasticFree;
 
   return (
     <section aria-label="Filter and sort gifts" className="relative">
@@ -32,31 +34,28 @@ export function CatalogControls({
             href={shopHref(query, {
               search: undefined,
               category: undefined,
+              occasion: undefined,
               maxPriceCents: undefined,
               minPriceCents: undefined,
               personalizable: undefined,
-              sort: "newest",
+              plasticFree: undefined,
             })}
           >
-            All gifts&nbsp;&nbsp;{count}
+            All gifts{unfiltered ? <>&nbsp;&nbsp;{count}</> : null}
           </FilterLink>
           <FilterLink
             active={underFifty}
             href={shopHref(query, {
-              search: undefined,
-              maxPriceCents: underFifty ? undefined : 5000,
+              maxPriceCents: underFifty ? undefined : 4999,
               minPriceCents: undefined,
-              sort: underFifty ? "newest" : "price-asc",
             })}
           >
-            Under $50
+            Under £50
           </FilterLink>
           <FilterLink
             active={personalizable}
             href={shopHref(query, {
-              search: undefined,
               personalizable: personalizable ? undefined : true,
-              sort: "newest",
             })}
           >
             Personalizable
@@ -64,15 +63,14 @@ export function CatalogControls({
           <FilterLink
             active={plasticFree}
             href={shopHref(query, {
-              search: plasticFree ? undefined : "plastic-free",
-              sort: "newest",
+              plasticFree: plasticFree ? undefined : true,
             })}
           >
             Plastic-free
           </FilterLink>
         </nav>
         <div className="relative flex w-full items-center justify-between gap-3 md:w-auto md:justify-start md:gap-5">
-          <CatalogFilterMenu query={query} />
+          <CatalogFilterMenu query={query} categories={categories} />
           <SortMenu query={query} />
         </div>
       </div>
@@ -96,7 +94,7 @@ function FilterLink({
     <Link
       aria-current={active ? "page" : undefined}
       href={href}
-      className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-[11px] text-[13px] font-medium leading-[14px] ${state}`}
+      className={`shrink-0 whitespace-nowrap rounded-full border min-h-11 px-4 py-[14px] text-[13px] font-medium leading-[14px] ${state}`}
     >
       {children}
     </Link>
@@ -116,7 +114,8 @@ function SortMenu({ query }: { query: PublicProductQuery }) {
           <Link
             key={value}
             href={shopHref(query, { sort: value })}
-            className="rounded-lg px-3 py-2 hover:bg-[var(--subtle)]"
+            aria-current={value === current[0] ? "true" : undefined}
+            className="flex min-h-11 items-center rounded-lg px-3 py-2 hover:bg-[var(--subtle)]"
           >
             {label}
           </Link>

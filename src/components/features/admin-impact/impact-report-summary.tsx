@@ -22,9 +22,9 @@ export function ImpactReportSummary({
       "recorded customer contributions",
     ],
     [
-      "Contribution value",
-      formatMoney(data.metrics.totalAmountCents, "USD"),
-      "reconciled to contribution records",
+      "Contribution value (GBP)",
+      formatMoney(data.metrics.totalAmountCents, "GBP"),
+      "GBP records only; historical currencies retained",
     ],
     [
       "Verified records",

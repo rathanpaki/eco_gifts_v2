@@ -1,28 +1,17 @@
 import Link from "next/link";
+import { clearCatalogFilters } from "@/lib/catalog-filter-state";
 import { SlidersHorizontal } from "lucide-react";
 import { shopHref } from "./catalog-query";
 import type { PublicProductQuery } from "@/types/catalog";
 
-const categories = [
-  "Plantable Gifts",
-  "Artisan Home",
-  "Food & Drink",
-  "Wellbeing",
-  "Corporate & Desk",
-  "Celebration Favors",
-];
+import { priceFacets as prices } from "./catalog-facets";
 
-const prices = [
-  { label: "Under $50", min: undefined, max: 5000 },
-  { label: "$50–$100", min: 5000, max: 10000 },
-  { label: "Over $100", min: 10000, max: undefined },
-];
-
-export function CatalogFilterMenu({ query }: { query: PublicProductQuery }) {
+export function CatalogFilterMenu({ query, categories }: { query: PublicProductQuery; categories: string[] }) {
   const activeCount = [
     query.category,
     query.minPriceCents !== undefined || query.maxPriceCents !== undefined,
     query.personalizable,
+    query.plasticFree,
   ].filter(Boolean).length;
 
   return (
@@ -56,14 +45,14 @@ export function CatalogFilterMenu({ query }: { query: PublicProductQuery }) {
                 href={shopHref(query, {
                   minPriceCents: active ? undefined : price.min,
                   maxPriceCents: active ? undefined : price.max,
-                  sort: active ? "newest" : "price-asc",
                 })}
                 label={price.label}
               />
             );
           })}
         </FilterGroup>
-        <FilterGroup title="Personalization">
+        <FilterGroup title="Features">
+          <FilterLink active={query.plasticFree === true} href={shopHref(query, { plasticFree: query.plasticFree ? undefined : true })} label="Plastic-free" />
           <FilterLink
             active={query.personalizable === true}
             href={shopHref(query, {
@@ -74,7 +63,7 @@ export function CatalogFilterMenu({ query }: { query: PublicProductQuery }) {
         </FilterGroup>
         {activeCount ? (
           <Link
-            href="/shop"
+            href={shopHref(query, clearCatalogFilters)}
             className="mt-4 block rounded-xl bg-[var(--brand)] px-4 py-3 text-center font-semibold text-white md:mt-5"
           >
             Clear filters
@@ -99,7 +88,7 @@ function FilterLink(props: { active: boolean; href: string; label: string }) {
     <Link
       href={props.href}
       aria-current={props.active ? "true" : undefined}
-      className={`rounded-lg border px-2.5 py-2 text-xs leading-4 md:px-3 ${
+      className={`flex min-h-11 items-center rounded-lg border px-2.5 py-2 text-xs leading-4 md:px-3 ${
         props.active
           ? "border-[var(--brand)] bg-[#eef4ee] text-[var(--brand)]"
           : "border-[var(--line)] text-[var(--muted)] hover:bg-[var(--subtle)]"

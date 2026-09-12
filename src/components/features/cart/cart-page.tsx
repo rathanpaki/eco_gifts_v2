@@ -25,7 +25,7 @@ export function CartPage({ suggestions }: { suggestions: PublicProduct[] }) {
   const freeDelivery = cart.data.totalCents >= 5000;
 
   return (
-    <main className="bg-[var(--page)] px-5 pb-14 pt-7 sm:px-8 sm:pt-11 lg:px-[72px]">
+    <main className="customer-content bg-[var(--page)] px-5 pb-14 pt-7 sm:px-8 sm:pt-11 lg:px-[72px]">
       <div className="mx-auto max-w-[1296px]">
         <header className="flex min-h-10 items-center justify-between gap-5 sm:min-h-[74px] sm:items-start">
           <div>
@@ -35,7 +35,7 @@ export function CartPage({ suggestions }: { suggestions: PublicProduct[] }) {
             </h1>
           </div>
           <p className="text-xs text-[var(--muted)] sm:pt-[29px] sm:text-[13px] sm:font-semibold sm:text-[var(--brand)]">
-            <span className="sm:hidden">{cart.data.totalQuantity} {cart.data.totalQuantity === 1 ? "item" : "items"}</span><span className="hidden sm:inline">{freeDelivery ? "Free delivery unlocked" : "Free delivery at $50"}</span>
+            <span className="sm:hidden">{cart.data.totalQuantity} {cart.data.totalQuantity === 1 ? "item" : "items"}</span><span className="hidden sm:inline">{freeDelivery ? "Free delivery unlocked" : "Free delivery at £50"}</span>
           </p>
         </header>
 

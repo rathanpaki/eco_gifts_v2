@@ -1,3 +1,4 @@
+import { CatalogActiveFilters } from "./catalog-active-filters";
 import { CatalogControls } from "./catalog-controls";
 import { CatalogIntro } from "./catalog-intro";
 import { OccasionCollectionHeading, OccasionIntro } from "./occasion-intro";
@@ -56,7 +57,7 @@ function CatalogContent({
       <div className="flex flex-col gap-8">
         <SearchHeading count={catalog.totalItems} term={query.search} />
         <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <SearchFilters query={query} />
+          <SearchFilters query={query} categories={catalog.categories ?? []} />
           <div className="flex min-w-0 flex-col gap-8">
             <CatalogProducts catalog={catalog} query={query} columns={3} signedIn={signedIn} />
           </div>
@@ -83,12 +84,12 @@ function CatalogContent({
     query.category ||
     query.minPriceCents !== undefined ||
     query.maxPriceCents !== undefined ||
-    query.personalizable !== undefined,
+    query.personalizable !== undefined || query.plasticFree !== undefined,
   );
   return (
     <div className="flex flex-col gap-9">
-      <CatalogIntro />
-      <CatalogControls query={query} count={catalog.totalItems} />
+      <CatalogIntro product={catalog.items.find((product) => product.images.length > 0)} />
+      <CatalogControls query={query} count={catalog.totalItems} categories={catalog.categories ?? []} />
       <CatalogProducts catalog={catalog} query={query} filtered={filtered} signedIn={signedIn} />
       <DecisionSupport />
     </div>
@@ -110,7 +111,8 @@ function CatalogProducts({
 }) {
   return (
     <>
-      <section id="collection-products" className="scroll-mt-28">
+      <section id="collection-products" className="min-w-0 scroll-mt-28">
+        <CatalogActiveFilters catalog={catalog} query={query} />
         {catalog.items.length ? (
           <ProductGrid products={catalog.items} columns={columns} signedIn={signedIn} />
         ) : (

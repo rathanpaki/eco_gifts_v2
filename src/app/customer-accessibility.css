@@ -1,0 +1,34 @@
+/* Customer-facing readability improvements preserve the existing palette and surfaces. */
+.customer-content,
+.catalog-page {
+  --muted: #616861;
+}
+.customer-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 400;
+  padding: 14px 20px;
+  border-radius: 12px;
+  color: white;
+  background: var(--brand);
+  transform: translateY(-160%);
+}
+.customer-skip-link:focus { transform: none; }
+@media (hover: none), (pointer: coarse) {
+  .product-wishlist-action { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+  .interactive-card:hover,
+  .premium-action:hover,
+  .nav-icon:hover { transform: none !important; }
+}
+@media (forced-colors: active) {
+  .customer-content button,
+  .customer-content select,
+  .catalog-page button {
+    border: 1px solid ButtonText;
+  }
+  .product-wishlist-action { opacity: 1; }
+}

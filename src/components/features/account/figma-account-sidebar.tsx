@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiMutation } from "@/services/client-api";
+import { confirmUnsavedNavigation } from "@/lib/unsaved-navigation";
 
 const accountLinks = [
   { label: "Overview", href: "/account" },
@@ -29,6 +30,7 @@ export function FigmaAccountSidebar(props: {
   const [error, setError] = useState<string>();
 
   async function logout() {
+    if (pending || !await confirmUnsavedNavigation()) return;
     setPending(true);
     setError(undefined);
     try {

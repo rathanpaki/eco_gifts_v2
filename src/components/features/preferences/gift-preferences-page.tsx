@@ -1,6 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { RequestError } from "@/components/ui/request-error";
+import { savedChangesLabel } from "@/lib/collection-state";
+import { useDiscardChanges } from "@/hooks/use-discard-changes";
+import { useUnsavedLinks } from "@/hooks/use-unsaved-links";
+import { occasions, packaging, styles } from "./preference-options";
+import Link from "next/link";
+import { giftCollectionHref, preferredPackaging } from "@/lib/gift-preference-defaults";
 import {
   useGiftPreferences,
   useUpdateGiftPreferences,
@@ -13,24 +20,7 @@ import {
   PreferenceSwitch,
 } from "./preference-controls";
 
-const occasions = [
-  { label: "Birthdays", value: "birthdays" },
-  { label: "Weddings", value: "weddings" },
-  { label: "New baby", value: "new-baby" },
-  { label: "Thank you", value: "thank-you" },
-  { label: "Corporate", value: "corporate" },
-];
-const packaging = [
-  { label: "Recycled sage", value: "recycled-sage" },
-  { label: "Natural kraft", value: "natural-kraft" },
-  { label: "Fabric wrap", value: "fabric-wrap" },
-];
-const styles = [
-  { label: "Elegant", value: "elegant" },
-  { label: "Classic", value: "classic" },
-  { label: "Modern", value: "modern" },
-  { label: "Script", value: "script" },
-];
+
 
 export function GiftPreferencesPage() {
   const query = useGiftPreferences();
@@ -38,19 +28,20 @@ export function GiftPreferencesPage() {
   if (query.isPending) {
     return <LogoDrawLoader label="Loading gift preferences" />;
   }
-  if (query.error) {
-    return (
-      <p className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
-        {query.error.message}
-      </p>
-    );
-  }
-  return <PreferencesForm initial={query.data} />;
+  if (!query.data) return <RequestError title="We couldn’t load your gift preferences" retry={() => query.refetch()} pending={query.isFetching} />;
+  return <>
+    {query.isError ? <RequestError className="mb-5" title="We couldn’t refresh preferences" message="Your current edits are still here." retry={() => query.refetch()} pending={query.isFetching} /> : null}
+    <PreferencesForm initial={query.data} />
+  </>;
 }
 
 function PreferencesForm({ initial }: { initial: GiftPreferences }) {
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useState<GiftPreferences>({ ...initial, packaging: preferredPackaging(initial.packaging) ?? "recycled-box" });
   const update = useUpdateGiftPreferences();
+  const [saved, setSaved] = useState(values);
+  const dirty = JSON.stringify(values) !== JSON.stringify(saved);
+  const confirmLeave = useDiscardChanges(dirty, "gift preference", update.isPending);
+  useUnsavedLinks(dirty, confirmLeave);
   const set = <K extends keyof GiftPreferences>(
     key: K,
     value: GiftPreferences[K],
@@ -60,7 +51,7 @@ function PreferencesForm({ initial }: { initial: GiftPreferences }) {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        update.mutate(values);
+        if (!update.isPending) update.mutate(values, { onSuccess: () => setSaved(values) });
       }}
     >
       <header>
@@ -71,12 +62,13 @@ function PreferencesForm({ initial }: { initial: GiftPreferences }) {
         </p>
       </header>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <fieldset disabled={update.isPending} className="mt-5 grid min-w-0 gap-5 xl:grid-cols-2">
         <div className="grid content-start gap-5">
           <PreferenceCard
             title="Occasions you gift for"
-            description="We’ll surface relevant collections and reminders."
+            description="Open a matching collection below. Your saved recipients provide dated reminders."
           >
+            <div className="mb-3 flex flex-wrap gap-2">{values.occasions.map(occasion => <Link className="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] px-3 py-2 text-xs" href={giftCollectionHref(occasion, values.avoidPlasticExtras)} key={occasion}>Shop {occasion.replaceAll("-", " ")}</Link>)}</div>
             <ChoiceGroup
               choices={occasions}
               multiple
@@ -92,8 +84,8 @@ function PreferencesForm({ initial }: { initial: GiftPreferences }) {
             />
             <div className="mt-5">
               <PreferenceSwitch
-                label="Avoid plastic extras"
-                description="Applied whenever the product allows it."
+                label="Prefer plastic-free gifts"
+                description="Applied to the collection links in your saved preferences."
                 checked={values.avoidPlasticExtras}
                 onChange={(choice) => set("avoidPlasticExtras", choice)}
               />
@@ -116,32 +108,30 @@ function PreferencesForm({ initial }: { initial: GiftPreferences }) {
             <div className="grid gap-5">
               <PreferenceSwitch
                 label="Occasion reminders"
-                description="Send a gentle reminder 14 days before."
+                description="Show an account notification in the 14 days before a saved occasion."
                 checked={values.occasionReminders}
                 onChange={(choice) => set("occasionReminders", choice)}
               />
               <PreferenceSwitch
                 label="New collection updates"
-                description="A monthly edit—never daily marketing."
+                description="Show recent catalogue additions in account notifications."
                 checked={values.newCollectionUpdates}
                 onChange={(choice) => set("newCollectionUpdates", choice)}
               />
               <PreferenceSwitch
                 label="Impact milestones"
-                description="Share the positive impact of your gifts."
+                description="Show account notifications when contributions are verified."
                 checked={values.impactMilestones}
                 onChange={(choice) => set("impactMilestones", choice)}
               />
             </div>
           </PreferenceCard>
         </div>
-      </div>
+      </fieldset>
 
       <footer className="mt-7 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
-        <p className="text-[13px] text-[#8a918a]">
-          {update.isSuccess
-            ? "Preferences saved."
-            : "Changes apply to this account only."}
+        <p role="status" className="text-[13px] text-[var(--muted)]">
+          {savedChangesLabel(dirty, update.isSuccess, update.isPending)}
         </p>
         <button
           type="submit"

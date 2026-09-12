@@ -24,6 +24,7 @@ export type ProductWritePayload = {
   lowStockThreshold: number;
   ecoScore: number;
   personalizationAvailable: boolean;
+  plasticFree: boolean;
   materialsVerified: boolean;
   packagingVerified: boolean;
   contributionVerified: boolean;

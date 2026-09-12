@@ -1,6 +1,8 @@
-import Image from "next/image";
+import { StoreImage as Image } from "@/components/ui/store-image";
+import Link from "next/link";
+import type { PublicProduct } from "@/types/catalog";
 
-export function CatalogIntro() {
+export function CatalogIntro({ product }: { product?: PublicProduct }) {
   return (
     <>
     <section className="lg:hidden">
@@ -20,25 +22,25 @@ export function CatalogIntro() {
           contribution details.
         </p>
       </div>
-      <article className="relative min-h-[190px] overflow-hidden rounded-[20px] bg-[var(--subtle)] sm:min-h-[220px]">
+      {product ? <Link href={`/shop/${product.slug}`} aria-label={`Explore ${product.name}`} className="group relative min-h-[190px] overflow-hidden rounded-[20px] bg-[var(--subtle)] sm:min-h-[220px]">
         <Image
-          src="/images/quiet-comfort.jpeg"
-          alt="A folded natural linen throw from the quiet comfort collection"
+          src={product.images[0].url}
+          alt={product.images[0].alt || product.name}
           fill
-          priority
-          className="object-cover"
+          loading="lazy"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="(min-width: 1024px) 500px, 100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-6 text-white">
           <p className="text-[11px] font-semibold uppercase">
-            New / Quiet comfort
+            Featured gift / {product.category}
           </p>
           <h2 className="serif mt-3 text-[28px] leading-none">
-            The mindful home edit
+            {product.name}
           </h2>
         </div>
-      </article>
+      </Link> : null}
     </section>
     </>
   );

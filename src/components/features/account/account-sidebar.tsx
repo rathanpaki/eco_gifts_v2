@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiMutation } from "@/services/client-api";
+import { confirmUnsavedNavigation } from "@/lib/unsaved-navigation";
 
 interface AccountSidebarProps {
   email: string | null;
@@ -26,6 +27,7 @@ export function AccountSidebar({ email, isAdmin }: AccountSidebarProps) {
   const [error, setError] = useState<string>();
 
   const logout = async () => {
+    if (!await confirmUnsavedNavigation()) return;
     setPending(true);
     setError(undefined);
     try {

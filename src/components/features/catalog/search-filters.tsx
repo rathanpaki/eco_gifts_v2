@@ -1,117 +1,43 @@
 import Link from "next/link";
 import { shopHref } from "./catalog-query";
+import { priceFacets } from "./catalog-facets";
 import type { PublicProductQuery } from "@/types/catalog";
 
-const categories = [
-  "Plantable Gifts",
-  "Artisan Home",
-  "Food & Drink",
-  "Wellbeing",
-  "Corporate & Desk",
-  "Celebration Favors",
-];
-
-export function SearchFilters({ query }: { query: PublicProductQuery }) {
+export function SearchFilters({ query, categories }: { query: PublicProductQuery; categories: string[] }) {
   return (
-    <aside className="min-h-[720px] rounded-[18px] bg-[var(--subtle)] p-6">
-      <h2 className="serif text-[22px] leading-[30px]">Refine results</h2>
-      <div className="mt-6 flex flex-col gap-6">
-        <CategoryGroup query={query} />
-        <PriceGroup query={query} />
-        <FeatureGroup query={query} />
+    <aside className="self-start rounded-[18px] bg-[var(--subtle)] p-5 sm:p-6">
+      <h2 className="serif text-[22px]">Refine results</h2>
+      <div className="mt-5 grid gap-6">
+        <fieldset className="grid gap-1">
+          <legend className="mb-2 text-sm font-semibold">Category</legend>
+          {categories.map(category => <Facet key={category} label={category}
+            active={query.category === category}
+            href={shopHref(query, { category: query.category === category ? undefined : category })} />)}
+        </fieldset>
+        <fieldset className="grid gap-1">
+          <legend className="mb-2 text-sm font-semibold">Price</legend>
+          {priceFacets.map(({ label, min, max }) => {
+            const active = query.minPriceCents === min && query.maxPriceCents === max;
+            return <Facet key={label} label={label} active={active}
+              href={shopHref(query, { minPriceCents: active ? undefined : min, maxPriceCents: active ? undefined : max })} />;
+          })}
+        </fieldset>
+        <fieldset className="grid gap-1">
+          <legend className="mb-2 text-sm font-semibold">Features</legend>
+          <Facet label="Personalizable" active={query.personalizable === true}
+            href={shopHref(query, { personalizable: query.personalizable ? undefined : true })} />
+          <Facet label="Plastic-free" active={query.plasticFree === true}
+            href={shopHref(query, { plasticFree: query.plasticFree ? undefined : true })} />
+        </fieldset>
+        <Link className="premium-action rounded-xl border border-[var(--line)] px-4 py-3 text-center text-sm" href={shopHref(query, { category: undefined, minPriceCents: undefined, maxPriceCents: undefined, personalizable: undefined, plasticFree: undefined })}>Clear filters</Link>
       </div>
     </aside>
   );
 }
-
-function CategoryGroup({ query }: { query: PublicProductQuery }) {
-  return (
-    <fieldset className="grid gap-3">
-      <legend className="mb-3 text-[13px] font-semibold">Category</legend>
-      {categories.map((category) => {
-        const active = query.category === category;
-        return (
-          <Link
-            key={category}
-            href={shopHref(query, {
-              category: active ? undefined : category,
-            })}
-            className="flex items-center gap-[10px] text-[13px] text-[#8a918a]"
-          >
-            <Check active={active} />
-            {category}
-          </Link>
-        );
-      })}
-    </fieldset>
-  );
-}
-
-function FeatureGroup({ query }: { query: PublicProductQuery }) {
-  const active = query.personalizable === true;
-  return (
-    <fieldset className="grid gap-3">
-      <legend className="mb-3 text-[13px] font-semibold">Features</legend>
-      <Link
-        href={shopHref(query, {
-          personalizable: active ? undefined : true,
-        })}
-        className="flex items-center gap-[10px] text-[13px] text-[#8a918a]"
-      >
-        <Check active={active} />
-        Personalizable
-      </Link>
-    </fieldset>
-  );
-}
-
-function Check({ active }: { active: boolean }) {
-  return (
-    <span
-      className={`grid size-[18px] place-items-center rounded border ${
-        active
-          ? "border-[var(--brand)] bg-[var(--brand)]"
-          : "border-[var(--line)] bg-[var(--page)]"
-      }`}
-    >
-      {active ? (
-        <span
-          className="size-1.5 rounded-sm bg-white"
-          aria-hidden="true"
-        />
-      ) : null}
-    </span>
-  );
-}
-
-function PriceGroup({ query }: { query: PublicProductQuery }) {
-  const options = [
-    ["Under $50", undefined, 5000],
-    ["$50-$100", 5000, 10000],
-    ["Over $100", 10000, undefined],
-  ] as const;
-  return (
-    <fieldset className="grid gap-3">
-      <legend className="mb-3 text-[13px] font-semibold">Price</legend>
-      {options.map(([label, minPriceCents, maxPriceCents]) => {
-        const active =
-          query.minPriceCents === minPriceCents &&
-          query.maxPriceCents === maxPriceCents;
-        return (
-          <Link
-            key={label}
-            href={shopHref(query, {
-              minPriceCents: active ? undefined : minPriceCents,
-              maxPriceCents: active ? undefined : maxPriceCents,
-              sort: active ? "newest" : "price-asc",
-            })}
-            className="flex items-center gap-[10px] text-[13px] text-[#8a918a]"
-          >
-            <Check active={active} />
-            {label}
-          </Link>
-        );
-      })}
-    </fieldset>
-  );
+function Facet({ label, href, active }: { label: string; href: string; active: boolean }) {
+  return <Link href={href} aria-current={active ? "true" : undefined}
+    className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm text-[var(--brand)] transition-colors hover:bg-white/70 focus-visible:outline-2">
+    <span aria-hidden="true" className={`grid size-[18px] shrink-0 place-items-center rounded border ${active ? "border-[var(--brand)] bg-[var(--brand)] text-white" : "border-[#9aaa9a]"}`}>{active ? "✓" : ""}</span>
+    {label}
+  </Link>;
 }

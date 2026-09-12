@@ -1,12 +1,12 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
 import Image from "next/image";
 import { SplashBrand } from "./splash-brand";
 import { SplashLoader } from "./splash-loader";
 
 export function SplashScreen({ className = "" }: { className?: string }) {
-  const reduced = Boolean(useReducedMotion());
+  const reduced = useHydratedReducedMotion();
   return (
     <section
       aria-label="EcoGifts is loading"

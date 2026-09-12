@@ -17,6 +17,7 @@ export const publicProductSchema = z.object({
   inStock: z.boolean(),
   lowStock: z.boolean(),
   personalizationAvailable: z.boolean(),
+  plasticFree: z.boolean().default(false),
   ecoScore: z.number().int().min(0).max(100),
   ecoEvidence: z.object({
     materialsVerified: z.boolean(),
@@ -37,6 +38,7 @@ export const publicProductSchema = z.object({
 });
 
 export const publicProductPageSchema = z.object({
+  categories: z.array(z.string()).default([]),
   items: z.array(publicProductSchema),
   nextCursor: z.string().min(1).nullable(),
   page: z.number().int().positive(),

@@ -5,7 +5,9 @@ import {
   useEcoImpactSummary,
   useRedeemRewardVoucher,
 } from "@/hooks/use-eco-contributions";
+import { currencyTotals } from "@/lib/format-currency-totals";
 import { formatMoney } from "@/lib/format-money";
+import { RequestError } from "@/components/ui/request-error";
 import { LogoDrawLoader } from "@/components/ui/logo-draw-loader";
 import { ContributionHistory } from "./contribution-history";
 import { ImpactWallet } from "./impact-wallet";
@@ -16,25 +18,10 @@ export function AccountImpactPage() {
   const redeem = useRedeemRewardVoucher();
   if (impact.isLoading)
     return <LogoDrawLoader label="Loading your impact" />;
-  if (impact.isError || !impact.data)
-    return (
-      <section className="rounded-2xl border border-red-200 bg-red-50 p-6">
-        <h1 className="text-xl font-bold">Impact data is unavailable</h1>
-        <p className="mt-2 text-sm text-red-700">{impact.error?.message}</p>
-        <button
-          className="mt-4 text-sm font-semibold text-[var(--brand)]"
-          onClick={() => void impact.refetch()}
-          type="button"
-        >
-          Try again
-        </button>
-      </section>
-    );
+  if (!impact.data) return <RequestError title="We couldn’t load your impact" retry={() => impact.refetch()} pending={impact.isFetching} />;
 
-  const total = impact.data.contributions.reduce(
-    (sum, item) => sum + item.amountCents,
-    0,
-  );
+  const total = currencyTotals(impact.data.contributions)
+    .map(({ currency, totalCents }) => formatMoney(totalCents, currency)).join(" / ");
   const verified = impact.data.contributions.filter(
     (item) => item.status === "verified",
   ).length;
@@ -56,11 +43,12 @@ export function AccountImpactPage() {
           earned through your orders.
         </p>
       </header>
+      {impact.isError ? <RequestError className="mt-5" title="We couldn’t refresh your impact" message="These are your last loaded records. Try again before relying on your current points balance." retry={() => impact.refetch()} pending={impact.isFetching} /> : null}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 xl:grid-cols-4">
         <Metric
           icon={CircleDollarSign}
           label="Contributed"
-          value={formatMoney(total, "USD")}
+          value={total}
         />
         <Metric
           icon={BadgeCheck}
@@ -83,6 +71,7 @@ export function AccountImpactPage() {
           error={redeem.error?.message}
           onRedeem={() => redeem.mutate()}
           pending={redeem.isPending}
+          unavailable={impact.isFetching || impact.isError}
           rewardPoints={impact.data.rewardPoints}
           vouchers={impact.data.vouchers}
         />
@@ -105,7 +94,7 @@ function Metric({
   return (
     <article className="glass-panel interactive-card min-w-0 rounded-2xl p-4 sm:p-5">
       <Icon className="size-5 text-[var(--brand)]" />
-      <p className="mt-3 truncate text-xl font-bold sm:mt-5 sm:text-2xl">{value}</p>
+      <p className="mt-3 break-words text-xl font-bold sm:mt-5 sm:text-2xl">{value}</p>
       <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">{label}</p>
     </article>
   );

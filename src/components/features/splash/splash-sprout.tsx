@@ -40,7 +40,12 @@ export function SplashSprout({
   color?: string;
   reduced: boolean;
 }) {
-  const duration = reduced ? 0.01 : 2.4;
+  if (reduced) return <div className="relative h-[72px] w-16" aria-hidden="true">{paths.map(path => (
+    <svg key={path.key} viewBox={path.viewBox} preserveAspectRatio="none" className={"absolute overflow-visible " + path.className}>
+      <path d={path.d} fill="none" stroke={color} strokeWidth="5.33333" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ))}</div>;
+  const duration = 2.4;
   const repeat = reduced ? 0 : Infinity;
   return (
     <motion.div

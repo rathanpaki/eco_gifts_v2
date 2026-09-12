@@ -15,8 +15,10 @@ const steps = [
 export function CheckoutProgress({
   stage,
   onStageChange,
+  disabled = false,
 }: {
   stage: CheckoutStage;
+  disabled?: boolean;
   onStageChange?: (stage: CheckoutStage) => void;
 }) {
   const current = steps.findIndex((step) => step.id === stage);
@@ -32,7 +34,8 @@ export function CheckoutProgress({
           <li className="min-w-0" key={step.id}>
             <button
               type="button"
-              disabled={!complete}
+              disabled={disabled || !complete}
+              aria-current={active ? "step" : undefined}
               onClick={() => onStageChange?.(step.id)}
               className="flex w-full min-w-0 flex-col items-center gap-1 text-center disabled:cursor-default sm:flex-row sm:gap-3 sm:text-left"
             >

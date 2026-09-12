@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -14,6 +13,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Toaster } from "sonner";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 
 type DialogTone = "default" | "danger";
@@ -43,6 +43,7 @@ const DialogContext = createContext<DialogApi | null>(null);
 export function FeedbackProvider({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
   const reduceMotion = useReducedMotion();
+  const dialogRoot = useRef<HTMLElement>(null);
   const [dialog, setDialog] = useState<DialogView | null>(null);
   const [value, setValue] = useState("");
   const resolver = useRef<((result: boolean | string | null) => void) | null>(null);
@@ -73,14 +74,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       resolver.current = (result) => resolve(typeof result === "string" ? result : null);
     }), [replaceDialog]);
 
-  useEffect(() => {
-    if (!dialog) return;
-    const close = (event: KeyboardEvent) => event.key === "Escape" && finish(null);
-    window.addEventListener("keydown", close);
-    return () => {
-      window.removeEventListener("keydown", close);
-    };
-  }, [dialog, finish]);
+  useDialogFocus(dialogRoot, hydrated && Boolean(dialog), () => finish(null));
 
   const accept = () => {
     if (dialog?.kind === "prompt") {
@@ -125,6 +119,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
               onMouseDown={(event) => event.target === event.currentTarget && finish(null)}
             >
               <motion.section
+                ref={dialogRoot}
+                tabIndex={-1}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 aria-describedby="app-dialog-description"
                 aria-labelledby="app-dialog-title"
@@ -143,7 +139,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
                   <label className="liquid-dialog-field">
                     <span>{dialog.inputLabel}</span>
                     <input
-                      autoFocus
+                      data-dialog-autofocus
                       onChange={(event) => setValue(event.target.value)}
                       onKeyDown={(event) => event.key === "Enter" && accept()}
                       placeholder={dialog.placeholder}
@@ -152,8 +148,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
                   </label>
                 ) : null}
                 <div className="liquid-dialog-actions">
-                  <button className="liquid-dialog-cancel" onClick={() => finish(null)} type="button">{dialog.cancelLabel ?? "Keep it"}</button>
-                  <button autoFocus={dialog.kind === "confirm"} className={`liquid-dialog-confirm ${dialog.tone === "danger" ? "is-danger" : ""}`} disabled={dialog.kind === "prompt" && Boolean(dialog.required && !value.trim())} onClick={accept} type="button">{dialog.confirmLabel ?? "Continue"}</button>
+                  <button data-dialog-autofocus={dialog.kind === "confirm" ? true : undefined} className="liquid-dialog-cancel" onClick={() => finish(null)} type="button">{dialog.cancelLabel ?? "Keep it"}</button>
+                  <button className={`liquid-dialog-confirm ${dialog.tone === "danger" ? "is-danger" : ""}`} disabled={dialog.kind === "prompt" && Boolean(dialog.required && !value.trim())} onClick={accept} type="button">{dialog.confirmLabel ?? "Continue"}</button>
                 </div>
               </motion.section>
             </motion.div>

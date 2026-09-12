@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   useAccountProfile,
   useRequestPhoneVerification,
@@ -19,6 +19,7 @@ export function PhoneVerificationCard({
   const request = useRequestPhoneVerification();
   const verify = useVerifyPhoneNumber();
   const [code, setCode] = useState("");
+  const codeId = useId();
   const normalized = normalize(phone);
   const verified =
     Boolean(normalized) &&
@@ -62,16 +63,18 @@ export function PhoneVerificationCard({
         </button>
       ) : (
         <div className="mt-4">
-          <label className="text-xs font-semibold">
+          <label htmlFor={codeId} className="text-xs font-semibold">
             Six-digit code
+          </label>
             <div className="mt-2 flex flex-wrap gap-2">
               <input
+                id={codeId}
                 value={code}
                 onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 className="h-11 min-w-0 flex-1 rounded-[10px] border border-[var(--line)] bg-[var(--page)] px-3 text-sm tracking-[0.28em]"
-                aria-describedby="phone-code-help"
+                aria-describedby={`${codeId}-help`}
               />
               <button
                 type="button"
@@ -82,8 +85,7 @@ export function PhoneVerificationCard({
                 {verify.isPending ? "Verifying..." : "Verify"}
               </button>
             </div>
-          </label>
-          <p id="phone-code-help" className="mt-2 text-[11px] text-[var(--muted)]">
+          <p id={`${codeId}-help`} className="mt-2 text-[11px] text-[var(--muted)]">
             For now, use 123456.
           </p>
         </div>

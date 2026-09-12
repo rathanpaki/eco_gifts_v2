@@ -34,6 +34,8 @@ export function OccasionControls({ query }: { query: PublicProductQuery }) {
       </nav>
       <form action="/shop" className="flex items-center gap-2 text-sm">
         <input name="occasion" type="hidden" value={query.occasion} />
+        {(["category", "search", "minPriceCents", "maxPriceCents", "personalizable", "plasticFree"] as const).map(key =>
+          query[key] !== undefined ? <input key={key} name={key} type="hidden" value={String(query[key])} /> : null)}
         <label className="font-medium" htmlFor="collection-sort">
           Sort:
         </label>

@@ -1,11 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
+
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { entranceSpring, hoverSpring } from "@/constants/motion";
 
 export function LandingStep({ children, delay }: { children: ReactNode; delay: number }) {
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   return (
     <motion.li
       className="landing-process-step flex items-start gap-4 md:flex-col md:items-center"

@@ -1,10 +1,11 @@
 "use client";
 
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
+
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import {
   motion,
   useInView,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -35,8 +36,8 @@ export function ScrollReveal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { margin: "-8% 0px", once: true });
-  const reduced = useReducedMotion();
-  if (reduced) return <div className={className}>{children}</div>;
+  const reduced = useHydratedReducedMotion();
+  if (reduced) return <div className={className} ref={ref}>{children}</div>;
   return (
     <motion.div
       animate={visible ? { filter: "blur(0px)", opacity: 1, rotateX: 0, scale: 1, x: 0, y: 0 } : undefined}
@@ -53,23 +54,23 @@ export function ScrollReveal({
 
 export function Parallax({ children, className = "", speed = 0.3 }: { children: ReactNode; className?: string; speed?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useSpring(useTransform(scrollYProgress, [0, 1], [0, -110 * speed]), responsiveSpring);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.03]);
-  if (reduced) return <div className={className}>{children}</div>;
+  if (reduced) return <div className={className} ref={ref}>{children}</div>;
   return <motion.div className={className} ref={ref} style={{ scale, y }}>{children}</motion.div>;
 }
 
 export function FadeOnScroll({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const opacity = useTransform(scrollYProgress, [0, 0.58, 0.9], [1, 0.86, 0]);
   const y = useTransform(scrollYProgress, [0, 0.9], [0, -68]);
   const scale = useTransform(scrollYProgress, [0, 0.9], [1, 0.965]);
   const filter = useTransform(scrollYProgress, [0, 0.7, 0.9], ["blur(0px)", "blur(0px)", "blur(6px)"]);
-  if (reduced) return <div className={className}>{children}</div>;
+  if (reduced) return <div className={className} ref={ref}>{children}</div>;
   return <motion.div className={className} ref={ref} style={{ filter, opacity, scale, y }}>{children}</motion.div>;
 }
 
@@ -77,7 +78,7 @@ export function CountUp({ text, className = "" }: { text: string; className?: st
   const ref = useRef<HTMLSpanElement>(null);
   const number = useRef<HTMLSpanElement>(null);
   const visible = useInView(ref, { margin: "-40px", once: true });
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const parsed = useMemo(() => text.match(/^([\d,.]+)(.*)$/), [text]);
   const target = parsed ? Number(parsed[1].replaceAll(",", "")) : 0;
   const spring = useSpring(0, { damping: 24, stiffness: 65 });
@@ -95,7 +96,7 @@ export function CountUp({ text, className = "" }: { text: string; className?: st
 
 export function TextReveal({ text, className = "", wordDelay = 0.055, as: Tag = "h1" }: { text: string; className?: string; wordDelay?: number; as?: "h1" | "h2" | "h3" | "p" | "span" }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const visible = useInView(ref, { margin: "-40px", once: true });
   const words = useMemo(() => text.split(/\s+/), [text]);
   if (reduced) return <Tag className={className}>{text}</Tag>;

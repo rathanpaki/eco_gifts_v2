@@ -18,8 +18,8 @@ export function AdminImpactMetricsView({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           icon={CircleDollarSign}
-          label="Total contributed"
-          value={formatMoney(metrics.totalAmountCents, "USD")}
+          label="Contributed (GBP only)"
+          value={formatMoney(metrics.totalAmountCents, "GBP")}
         />
         <Metric
           icon={Clock3}
@@ -38,7 +38,7 @@ export function AdminImpactMetricsView({
         />
       </div>
       <section className="mt-5 rounded-2xl border border-[#d9d5ca] bg-white p-6">
-        <h2 className="text-lg font-bold">Contribution trend</h2>
+        <h2 className="text-lg font-bold">Contribution trend (GBP)</h2>
         <div className="mt-6 flex h-40 items-end gap-3">
           {trend.map((point) => (
             <div
@@ -50,7 +50,7 @@ export function AdminImpactMetricsView({
                 style={{
                   height: `${Math.max(6, (point.amountCents / maximum) * 120)}px`,
                 }}
-                title={formatMoney(point.amountCents, "USD")}
+                title={formatMoney(point.amountCents, "GBP")}
               />
               <span className="text-[11px] text-[#727970]">{point.label}</span>
             </div>

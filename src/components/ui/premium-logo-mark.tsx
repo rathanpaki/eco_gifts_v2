@@ -16,10 +16,11 @@ const particles = [
 ] as const;
 
 export function PremiumLogoMark({ reduced }: { reduced: boolean }) {
-  const duration = reduced ? 0.01 : 2.4;
+  if (reduced) return <div aria-hidden="true" className="grid size-36 place-items-center"><div className="grid size-24 place-items-center rounded-full bg-[var(--page)] shadow-sm"><SplashSprout color="var(--brand)" reduced /></div></div>;
+  const duration = 2.4;
   const repeat = reduced ? 0 : Infinity;
   return (
-    <div className="relative grid size-36 place-items-center">
+    <div aria-hidden="true" className="relative grid size-36 place-items-center">
       <motion.div
         className="absolute inset-0"
         initial={{ opacity: 0.04, scale: 0.92 }}

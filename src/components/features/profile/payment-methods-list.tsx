@@ -7,6 +7,7 @@ import {
   useDeleteSavedPaymentMethod,
   useSavedPaymentMethods,
 } from "@/hooks/use-account-saved";
+import { RequestError } from "@/components/ui/request-error";
 import { LogoDrawLoader } from "@/components/ui/logo-draw-loader";
 
 export function PaymentMethodsList() {
@@ -35,6 +36,7 @@ export function PaymentMethodsList() {
       {methods.isPending ? (
         <LogoDrawLoader className="mt-4" label="Loading saved cards" size="inline" />
       ) : null}
+      {methods.isError ? <RequestError className="mt-4" title="We couldn’t load your saved cards" retry={() => methods.refetch()} pending={methods.isFetching} /> : null}
       <div className="mt-4 grid gap-3">
         {methods.data?.map((method) => (
           <div key={method.id} className="flex items-center gap-4 rounded-xl bg-[var(--subtle)] p-4">
@@ -43,12 +45,12 @@ export function PaymentMethodsList() {
               <p className="text-sm font-semibold capitalize">{method.brand} •••• {method.lastFour}</p>
               <p className="mt-1 text-xs text-[var(--muted)]">Expires {String(method.expiryMonth).padStart(2, "0")}/{String(method.expiryYear).slice(-2)}{method.primary ? " · Primary" : ""}</p>
             </div>
-            <button type="button" disabled={remove.isPending} onClick={() => void removeCard(method.lastFour, method.id)} aria-label={`Remove card ending ${method.lastFour}`} className="grid size-10 place-items-center rounded-lg text-red-700 hover:bg-red-50"><Trash2 size={16} /></button>
+            <button type="button" disabled={remove.isPending} onClick={() => void removeCard(method.lastFour, method.id)} aria-label={`Remove card ending ${method.lastFour}`} className="grid size-11 shrink-0 place-items-center rounded-lg text-red-700 hover:bg-red-50"><Trash2 size={16} /></button>
           </div>
         ))}
-        {!methods.isPending && !methods.data?.length ? <p className="rounded-xl border border-dashed border-[var(--line)] p-4 text-sm text-[var(--muted)]">No saved cards yet.</p> : null}
+        {methods.isSuccess && !methods.data?.length ? <p className="rounded-xl border border-dashed border-[var(--line)] p-4 text-sm text-[var(--muted)]">No saved cards yet.</p> : null}
       </div>
-      {(methods.error || remove.error) ? <p className="mt-3 text-xs text-red-700">{(methods.error ?? remove.error)?.message}</p> : null}
+      {remove.error ? <p role="alert" className="mt-3 text-xs text-red-700">{remove.error.message}</p> : null}
     </section>
   );
 }

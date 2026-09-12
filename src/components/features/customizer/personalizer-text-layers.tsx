@@ -1,4 +1,5 @@
 "use client";
+import { LayerPositionControls } from "./layer-position-controls";
 
 import { Plus, Trash2 } from "lucide-react";
 import type { TextLayer } from "@/types/customizer.types";
@@ -22,6 +23,7 @@ export function PersonalizerTextLayers(props: {
         </div>)}
         {!props.layers.length ? <button type="button" onClick={props.onAdd} className="w-full rounded-xl border border-dashed border-[var(--line)] p-5 text-sm text-[var(--muted)]">Add your first text box</button> : null}
       </div>
+      {active ? <LayerPositionControls x={active.x} y={active.y} onChange={updates => props.onUpdate(active.id, updates)} /> : null}
       {active ? <TextAppearance layer={active} onUpdate={(updates) => props.onUpdate(active.id, updates)} /> : null}
     </section>
   );
