@@ -10,7 +10,7 @@ export function SearchFilters({ query, categories }: { query: PublicProductQuery
       <div className="mt-5 grid gap-6">
         <fieldset className="grid gap-1">
           <legend className="mb-2 text-sm font-semibold">Category</legend>
-          {categories.map(category => <Facet key={category} label={category}
+          {Array.from(new Set([...categories, "Plastic Free"])).sort().map(category => <Facet key={category} label={category}
             active={query.category === category}
             href={shopHref(query, { category: query.category === category ? undefined : category })} />)}
         </fieldset>
@@ -26,8 +26,6 @@ export function SearchFilters({ query, categories }: { query: PublicProductQuery
           <legend className="mb-2 text-sm font-semibold">Features</legend>
           <Facet label="Personalizable" active={query.personalizable === true}
             href={shopHref(query, { personalizable: query.personalizable ? undefined : true })} />
-          <Facet label="Plastic-free" active={query.plasticFree === true}
-            href={shopHref(query, { plasticFree: query.plasticFree ? undefined : true })} />
         </fieldset>
         <Link className="premium-action rounded-xl border border-[var(--line)] px-4 py-3 text-center text-sm" href={shopHref(query, { category: undefined, minPriceCents: undefined, maxPriceCents: undefined, personalizable: undefined, plasticFree: undefined })}>Clear filters</Link>
       </div>

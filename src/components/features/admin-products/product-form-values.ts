@@ -43,7 +43,7 @@ export function productPayload(
     lowStockThreshold: Number(values.lowStockThreshold),
     ecoScore: Number(values.ecoScore),
     personalizationAvailable: values.personalizationAvailable,
-    plasticFree: values.plasticFree,
+    plasticFree: values.category === "Plastic Free" || values.plasticFree,
     materialsVerified: values.materialsVerified,
     packagingVerified: values.packagingVerified,
     contributionVerified: values.contributionVerified,

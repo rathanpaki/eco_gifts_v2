@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { DEFAULT_PRODUCT_CATEGORIES } from "@/constants/store";
 import styles from "@/components/features/admin-products/product-fields.module.css";
 
 export function Field({
@@ -38,25 +42,72 @@ export function CategoryField({
   onChange: (value: string) => void;
   value: string;
 }) {
-  const options = Array.from(new Set([...categories, value].filter(Boolean)));
+  const options = Array.from(
+    new Set([...DEFAULT_PRODUCT_CATEGORIES, ...categories, value].filter(Boolean)),
+  ).sort();
+  const [isCustom, setIsCustom] = useState(false);
+
   return (
-    <label className={styles.field}>
-      <strong>{label}</strong>
-      <input
-        autoComplete="off"
-        list="existing-product-categories"
-        onChange={(event) => onChange(event.target.value)}
-        placeholder="Search or enter a category"
-        required
-        value={value}
-      />
-      <datalist id="existing-product-categories">
-        {options.map((category) => (
-          <option key={category.toLowerCase()} value={category} />
-        ))}
-      </datalist>
-      <small>Choose an existing category or type a new one.</small>
-    </label>
+    <div className={styles.field}>
+      <label htmlFor="product-category-select">
+        <strong>{label}</strong>
+      </label>
+      {isCustom ? (
+        <div className={styles.customFieldWrap}>
+          <input
+            autoComplete="off"
+            autoFocus
+            id="product-category-input"
+            onChange={(event) => onChange(event.target.value)}
+            placeholder="Type new category name"
+            required
+            value={value}
+          />
+          <button
+            className={styles.textButton}
+            onClick={() => {
+              setIsCustom(false);
+              if (!options.includes(value)) {
+                onChange(options[0] ?? "");
+              }
+            }}
+            type="button"
+          >
+            ← Choose from dropdown list
+          </button>
+        </div>
+      ) : (
+        <select
+          className={styles.select}
+          id="product-category-select"
+          onChange={(event) => {
+            if (event.target.value === "__new__") {
+              setIsCustom(true);
+              onChange("");
+            } else {
+              onChange(event.target.value);
+            }
+          }}
+          required
+          value={value}
+        >
+          <option disabled value="">
+            Select a category...
+          </option>
+          {options.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+          <option value="__new__">+ Add new category...</option>
+        </select>
+      )}
+      <small>
+        {isCustom
+          ? "Type a new category name or return to the dropdown."
+          : "Choose a category from the dropdown menu."}
+      </small>
+    </div>
   );
 }
 

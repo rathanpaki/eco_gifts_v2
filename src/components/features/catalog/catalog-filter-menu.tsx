@@ -22,7 +22,7 @@ export function CatalogFilterMenu({ query, categories }: { query: PublicProductQ
       </summary>
       <div className="absolute left-0 top-14 z-30 max-h-[min(60svh,480px)] w-[min(300px,calc(100vw-40px))] overflow-y-auto rounded-2xl border border-[var(--line)] bg-white p-3 shadow-xl md:left-auto md:right-0 md:max-h-[560px] md:w-[340px] md:p-5">
         <FilterGroup title="Category">
-          {categories.map((category) => (
+          {Array.from(new Set([...categories, "Plastic Free"])).sort().map((category) => (
             <FilterLink
               key={category}
               active={query.category === category}
@@ -52,7 +52,6 @@ export function CatalogFilterMenu({ query, categories }: { query: PublicProductQ
           })}
         </FilterGroup>
         <FilterGroup title="Features">
-          <FilterLink active={query.plasticFree === true} href={shopHref(query, { plasticFree: query.plasticFree ? undefined : true })} label="Plastic-free" />
           <FilterLink
             active={query.personalizable === true}
             href={shopHref(query, {
