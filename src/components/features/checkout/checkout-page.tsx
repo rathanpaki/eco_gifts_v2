@@ -50,6 +50,7 @@ export function CheckoutPage({ initialPromoCode }: { initialPromoCode?: string }
 
   const selectedPackaging = packagingId ?? quote.data.packaging.id;
   const selectedDelivery = deliveryId ?? quote.data.delivery.id;
+  const shownTotalCents = quote.data.totalCents;
   const payment = getPaymentPresentation(paymentFlow.choice, paymentFlow.selectedCard);
   const reviewSignature = JSON.stringify({ address: addressFlow.address, payment: paymentFlow.choice, quote: quote.data });
   const confirmed = confirmedReview === reviewSignature;
@@ -86,7 +87,13 @@ export function CheckoutPage({ initialPromoCode }: { initialPromoCode?: string }
     if (!confirmed) { setReviewError("Confirm your order details before placing it."); return; }
     idempotencyKey.current ??= crypto.randomUUID();
     submitting.current = true;
-    place.mutate({ idempotencyKey: idempotencyKey.current, packagingId: selectedPackaging, deliveryId: selectedDelivery, paymentMethod: getOrderPaymentMethod(paymentFlow.choice), address, ...(contribution ? { contributionCause: contribution.cause, contributionAmountCents: contribution.amountCents } : {}), ...(voucherId ? { voucherId } : {}), ...(promoCode ? { promoCode } : {}) }, { onSuccess: (created) => router.replace(`/orders/${created.id}`), onSettled: () => { submitting.current = false; } });
+    place.mutate({ idempotencyKey: idempotencyKey.current, packagingId: selectedPackaging, deliveryId: selectedDelivery, paymentMethod: getOrderPaymentMethod(paymentFlow.choice), address, ...(contribution ? { contributionCause: contribution.cause, contributionAmountCents: contribution.amountCents } : {}), ...(voucherId ? { voucherId } : {}), ...(promoCode ? { promoCode } : {}), expectedTotalCents: shownTotalCents }, {
+      onSuccess: (created) => router.replace(`/orders/${created.id}`),
+      // Prices, stock or promotions may have moved; show the live total so the
+      // customer re-confirms it (a new quote also clears the confirmation tick).
+      onError: () => void quote.refetch(),
+      onSettled: () => { submitting.current = false; },
+    });
   }
   return (
     <><CheckoutHeader /><main className="min-h-[calc(100vh-64px)] bg-[var(--page)] px-5 pb-16 pt-4 sm:min-h-[calc(100vh-76px)] sm:px-6 sm:pt-9"><div className="mx-auto max-w-[1200px]">

@@ -28,7 +28,7 @@ export const quoteFixture: CheckoutQuote = {
   items: [{ itemId: "test-item", productId: "test-product", slug: "test-gift", name: "Acceptance gift",
     image: null, priceCents: 3000, currency: "GBP", quantity: 1, lineTotalCents: 3000,
     stockQuantity: 10, available: true, exceedsStock: false, personalizationAvailable: true,
-    ecoScore: 80, customization: null }],
+    ecoScore: 80, customization: null, option: null, optionLabel: null }],
   packaging, delivery, packagingOptions: [packaging], deliveryOptions: [delivery],
   subtotalCents: 3000, personalizationCents: 0, totalCents: 3500, currency: "GBP",
   impact: { score: 80, grade: "A", co2SavedKg: 1, plasticAvoidedGrams: 20,

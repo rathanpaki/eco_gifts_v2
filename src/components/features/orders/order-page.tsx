@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOrder, useOrderDeliveryConfirmation } from "@/hooks/use-order";
 import { OrderConfirmationView } from "@/components/features/checkout/order-confirmation-view-v2";
-import { LogoDrawLoader } from "@/components/ui/logo-draw-loader";
+import { OrderDetailSkeleton } from "./order-detail-skeleton";
 import { OrderReviewSection } from "./order-review-section";
 
 export function OrderPage({
@@ -18,7 +18,7 @@ export function OrderPage({
   const order = useOrder(orderId, userId);
   const confirmation = useOrderDeliveryConfirmation(orderId, userId);
   if (order.isLoading) {
-    return <LogoDrawLoader className="bg-slate-50" label="Loading your order" size="page" />;
+    return <OrderDetailSkeleton />;
   }
   if (order.isError || !order.data) {
     return (

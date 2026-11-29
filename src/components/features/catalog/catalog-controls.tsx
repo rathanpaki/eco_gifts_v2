@@ -21,9 +21,9 @@ export function CatalogControls({
 }) {
   const underFifty = query.maxPriceCents === 4999 && query.minPriceCents === undefined;
   const personalizable = query.personalizable === true;
-  const plasticFree = query.category === "Plastic Free";
+  const plasticFree = query.plasticFree === true;
   const unfiltered =
-    !query.search && !query.category && !query.occasion && query.maxPriceCents === undefined && query.minPriceCents === undefined && !personalizable;
+    !query.search && !query.category && !query.occasion && query.maxPriceCents === undefined && query.minPriceCents === undefined && !personalizable && !plasticFree;
 
   return (
     <section aria-label="Filter and sort gifts" className="relative">
@@ -63,8 +63,7 @@ export function CatalogControls({
           <FilterLink
             active={plasticFree}
             href={shopHref(query, {
-              category: plasticFree ? undefined : "Plastic Free",
-              plasticFree: undefined,
+              plasticFree: plasticFree ? undefined : true,
             })}
           >
             Plastic Free

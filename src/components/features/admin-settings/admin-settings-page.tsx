@@ -22,7 +22,7 @@ const tabs: AdminSettingsSection[] = [
 export function AdminSettingsPage() {
   const settings = useAdminSettings();
   if (settings.isPending) {
-    return <LogoDrawLoader className="bg-[#f2efe7]" label="Loading store settings" size="page" />;
+    return <LogoDrawLoader className="bg-[#f2efe7]" label="Loading store settings" />;
   }
   if (settings.error) {
     return (

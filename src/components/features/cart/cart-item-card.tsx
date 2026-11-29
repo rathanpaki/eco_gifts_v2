@@ -161,24 +161,26 @@ function Step({
 }
 
 function detail(item: CartItem) {
+  const option = item.option ? `${item.optionLabel ?? "Option"}: ${item.option}` : null;
   if (item.customization?.text)
-    return `Personalized · “${item.customization.text}”`;
-  if (item.customization) return "Personalized · Saved design";
-  return `Eco score ${item.ecoScore}/100`;
+    return [option, `Personalized · “${item.customization.text}”`].filter(Boolean).join(" · ");
+  if (item.customization) return [option, "Personalized · Saved design"].filter(Boolean).join(" · ");
+  return option ?? `Eco score ${item.ecoScore}/100`;
 }
 
 function editHref(item: CartItem) {
-  if (!item.customization) return `/shop/${item.slug}`;
-  const query = new URLSearchParams({
-    cartItemId: item.itemId,
-    customizationId: item.customization.id,
-  });
+  if (!item.customization && !item.option) return `/shop/${item.slug}`;
+  // Open the product with this bag line selected, so edits replace it.
+  const query = new URLSearchParams({ cartItemId: item.itemId });
+  if (item.customization) query.set("customizationId", item.customization.id);
   return `/shop/${item.slug}?${query}`;
 }
 
 function availabilityLabel(item: CartItem): string {
   if (!item.available) return "This gift is no longer available.";
   if (item.exceedsStock)
-    return `Reduce quantity to ${item.stockQuantity} or fewer.`;
+    return item.quantity > item.stockQuantity
+      ? `Reduce quantity to ${item.stockQuantity} or fewer.`
+      : `Only ${item.stockQuantity} available across all lines of this gift in your bag.`;
   return "Arrives in 3-5 business days";
 }

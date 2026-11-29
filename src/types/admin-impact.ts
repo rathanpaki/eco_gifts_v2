@@ -52,4 +52,6 @@ export interface VerifyImpactInput {
   plantedDate?: string;
   certificateUrl?: string;
   co2SequestrationKg?: number;
+  siteId?: string;
+  species?: string;
 }

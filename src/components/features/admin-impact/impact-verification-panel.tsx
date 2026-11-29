@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { useVerifyAdminImpact } from "@/hooks/use-admin-impact";
+import { usePlantingSites } from "@/hooks/use-admin-trees";
 import type { AdminImpactItem } from "@/types/admin-impact";
 
 export function ImpactVerificationPanel({
@@ -13,8 +14,10 @@ export function ImpactVerificationPanel({
   onClose: () => void;
 }) {
   const verify = useVerifyAdminImpact(item.id);
-  const [partnerName, setPartnerName] = useState("");
-  const [partnerLocation, setPartnerLocation] = useState("");
+  const sites = usePlantingSites();
+  const [siteId, setSiteId] = useState("");
+  const [species, setSpecies] = useState("");
+  const site = sites.data?.find((entry) => entry.id === siteId);
   const [plantedDate, setPlantedDate] = useState("");
   const [certificateUrl, setCertificateUrl] = useState("");
   const [co2, setCo2] = useState("");
@@ -25,8 +28,9 @@ export function ImpactVerificationPanel({
     verify.mutate(
       isTree
         ? {
-            partnerName: partnerName.trim(),
-            partnerLocation: partnerLocation.trim(),
+            // EcoGifts plants its own trees: the site fills planter and place.
+            siteId,
+            ...(species ? { species } : {}),
             plantedDate,
             ...(certificateUrl.trim()
               ? { certificateUrl: certificateUrl.trim() }
@@ -61,18 +65,33 @@ export function ImpactVerificationPanel({
         <form className="mt-6 space-y-4" onSubmit={submit}>
           {isTree ? (
             <>
-              <Field
-                label="Partner name"
-                onChange={setPartnerName}
-                required
-                value={partnerName}
-              />
-              <Field
-                label="Partner location"
-                onChange={setPartnerLocation}
-                required
-                value={partnerLocation}
-              />
+              <label className="block text-sm font-semibold">
+                Planting site
+                <select
+                  className="mt-2 min-h-11 w-full rounded-xl border border-[#d9d5ca] bg-white px-3 font-normal"
+                  onChange={(event) => { setSiteId(event.target.value); setSpecies(""); }}
+                  required
+                  value={siteId}
+                >
+                  <option value="">{sites.isPending ? "Loading sites…" : "Choose where it was planted"}</option>
+                  {sites.data?.map((entry) => (
+                    <option key={entry.id} value={entry.id}>{entry.name} · {entry.region}</option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-xs font-normal text-[#727970]">Planted by the EcoGifts planting team. Sites are demo locations.</span>
+              </label>
+              <label className="block text-sm font-semibold">
+                Species
+                <select
+                  className="mt-2 min-h-11 w-full rounded-xl border border-[#d9d5ca] bg-white px-3 font-normal disabled:opacity-60"
+                  disabled={!site}
+                  onChange={(event) => setSpecies(event.target.value)}
+                  value={species}
+                >
+                  <option value="">{site ? "Choose a species (optional)" : "Choose a site first"}</option>
+                  {site?.species.map((name) => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
               <label className="block text-sm font-semibold">
                 Planting date
                 <input

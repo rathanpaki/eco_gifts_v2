@@ -10,12 +10,16 @@ export function Field({
   value,
   onChange,
   inputMode,
+  optional = false,
+  placeholder,
 }: {
   label: string;
   helper?: string;
   value: string;
   onChange: (value: string) => void;
   inputMode?: "numeric" | "decimal";
+  optional?: boolean;
+  placeholder?: string;
 }) {
   return (
     <label className={styles.field}>
@@ -23,7 +27,8 @@ export function Field({
       <input
         inputMode={inputMode}
         onChange={(event) => onChange(event.target.value)}
-        required
+        placeholder={placeholder}
+        required={!optional}
         value={value}
       />
       {helper && <small>{helper}</small>}
@@ -42,9 +47,15 @@ export function CategoryField({
   onChange: (value: string) => void;
   value: string;
 }) {
-  const options = Array.from(
-    new Set([...DEFAULT_PRODUCT_CATEGORIES, ...categories, value].filter(Boolean)),
-  ).sort();
+  // Stored categories (and the current value) win over defaults, and spellings
+  // that differ only in case or punctuation ("Plastic Free" / "Plastic-free")
+  // appear once.
+  const byKey = new Map<string, string>();
+  for (const option of [value, ...categories, ...DEFAULT_PRODUCT_CATEGORIES]) {
+    const key = option.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (option && !byKey.has(key)) byKey.set(key, option);
+  }
+  const options = [...byKey.values()].sort();
   const [isCustom, setIsCustom] = useState(false);
 
   return (

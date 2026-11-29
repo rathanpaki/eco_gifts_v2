@@ -148,6 +148,27 @@ function PersonalizationFields({ values, onChange }: Props) {
         onChange={(value) => onChange("personalizationAvailable", value)}
       />
       <fieldset className="mt-7 grid gap-3 border-t border-[var(--line)] pt-5">
+        <legend className="font-semibold">Shopper option (optional)</legend>
+        <p className="text-sm text-[var(--muted)]">
+          Let customers choose one variation, such as a scent or colour. Leave the choices empty if the product has none.
+        </p>
+        <Field
+          label="Option name"
+          optional
+          placeholder="Scent"
+          value={values.optionLabel}
+          onChange={(v) => onChange("optionLabel", v)}
+        />
+        <Field
+          label="Choices"
+          helper="Separate choices with commas, e.g. Cedar & fig, Lavender, Unscented"
+          optional
+          placeholder="Cedar & fig, Lavender, Unscented"
+          value={values.optionValues}
+          onChange={(v) => onChange("optionValues", v)}
+        />
+      </fieldset>
+      <fieldset className="mt-7 grid gap-3 border-t border-[var(--line)] pt-5">
         <legend className="font-semibold">Gift occasions</legend>
         <p className="text-sm text-[var(--muted)]">
           Choose every collection where this product should appear.

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { api, customer, emulatorDb, mutation, seedProduct } from "./emulator-setup";
 import { enterCard } from "./checkout-fixtures";
 
@@ -16,6 +16,7 @@ test("personalized checkout saves metadata, reserves stock once, and retains an 
   await editor.getByRole("button", { name: "Add text", exact: true }).click();
   await editor.getByRole("textbox", { name: "Text 1", exact: true }).fill("Original order artwork");
   await editor.getByRole("button", { name: "Review personalization", exact: true }).click();
+  await useReviewedDesign(page);
   await expect(editor).toHaveCount(0);
   const designId = new URL(page.url()).searchParams.get("customizationId")!;
   const original = await (await owner.client.get(api + `/customizations/${designId}/preview`)).body();
@@ -63,6 +64,7 @@ test("personalized checkout saves metadata, reserves stock once, and retains an 
   await page.getByRole("button", { name: /Edit personalization/ }).click();
   await editor.getByRole("textbox", { name: "Text 1", exact: true }).fill("A new version for another gift");
   await editor.getByRole("button", { name: "Review personalization", exact: true }).click();
+  await useReviewedDesign(page);
   await expect(editor).toHaveCount(0);
   expect(new URL(page.url()).searchParams.get("customizationId")).not.toBe(designId);
   const preview = await admin.client.get(api + `/admin/orders/${order.id}/customizations/${designId}/preview`);
@@ -77,3 +79,10 @@ test("personalized checkout saves metadata, reserves stock once, and retains an 
   await expect(page.getByText("Phone number verified", { exact: true })).toBeVisible();
   await owner.client.dispose(); await admin.client.dispose(); await stranger.client.dispose();
 });
+/** Step 3 of the personalizer: confirm the read-back and return to the product. */
+async function useReviewedDesign(page: Page) {
+  const review = page.getByRole("dialog", { name: "Review your design" });
+  await review.getByRole("checkbox").check();
+  await review.getByRole("button", { name: "Use design & return to product", exact: true }).click();
+  await expect(review).toHaveCount(0);
+}

@@ -76,6 +76,11 @@ export function GiftDetails({ order }: { order: Order }) {
                 ? "Personalized · " + item.customization.text
                 : "Quantity " + item.quantity}
             </p>
+            {item.option ? (
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                {item.option.label}: {item.option.value}
+              </p>
+            ) : null}
             <p className="mt-2 text-sm text-[var(--muted)]">
               {order.packaging.name}
             </p>

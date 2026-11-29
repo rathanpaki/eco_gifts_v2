@@ -13,6 +13,7 @@ import {
 } from "firebase/auth";
 import { z } from "zod";
 import { getFirebaseAuth } from "@/lib/firebase-client";
+import { getCsrfToken, resetCsrfToken } from "@/services/client-api";
 import { sessionUserSchema } from "@/lib/schemas/auth.schema";
 import type { PasswordResetValues, SessionUser, SignInValues, SignUpValues } from "@/types/auth";
 
@@ -34,19 +35,23 @@ const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:40
 
 async function establishSession(user: User, marketingOptIn?: boolean, rememberMe?: boolean): Promise<SessionUser> {
   const idToken = await user.getIdToken();
-  const csrfResponse = await fetch(`${apiBaseUrl}/api/auth/csrf`, {
-    cache: "no-store",
-    credentials: "include",
-  });
-  if (!csrfResponse.ok) throw new Error("We could not initialize a secure session. Please try again.");
-  const { csrfToken } = z.object({ csrfToken: z.string().min(32) }).parse(await csrfResponse.json());
+  let csrfToken: string;
+  try {
+    csrfToken = await getCsrfToken();
+  } catch {
+    throw new Error("We could not initialize a secure session. Please try again.");
+  }
   const response = await fetch(`${apiBaseUrl}/api/auth/session`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
     body: JSON.stringify({ idToken, marketingOptIn, rememberMe }),
   });
-  if (!response.ok) throw new Error("We could not start your secure session. Please try again.");
+  if (!response.ok) {
+    // A stale shared token is the likeliest cause; fetch a fresh one next time.
+    if (response.status === 403) resetCsrfToken();
+    throw new Error("We could not start your secure session. Please try again.");
+  }
   return sessionUserSchema.parse((await response.json()).user);
 }
 

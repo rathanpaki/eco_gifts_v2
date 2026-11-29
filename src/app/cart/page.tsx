@@ -8,8 +8,9 @@ export const metadata: Metadata = {
   description: "Review the gifts saved in your EcoGifts shopping bag.",
 };
 
-export default async function CartRoute() {
-  const suggestions = await getFeaturedProducts();
+export default function CartRoute() {
+  // Not awaited: the bag renders at once and the suggestion streams in.
+  const suggestions = getFeaturedProducts();
   return (
     <>
       <StorefrontHeader />

@@ -18,6 +18,7 @@ export const publicProductSchema = z.object({
   lowStock: z.boolean(),
   personalizationAvailable: z.boolean(),
   plasticFree: z.boolean().default(false),
+  option: z.object({ label: z.string().min(1), values: z.array(z.string().min(1)).min(1) }).nullable().default(null),
   ecoScore: z.number().int().min(0).max(100),
   ecoEvidence: z.object({
     materialsVerified: z.boolean(),

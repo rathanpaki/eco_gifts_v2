@@ -55,7 +55,7 @@ export function ProductGallery({
   }
 
   return (
-    <section aria-label={`${productName} image gallery`}>
+    <section aria-label={`${productName} image gallery`} className="min-w-0">
       <div className="glass-panel relative h-[260px] overflow-hidden rounded-[18px] sm:h-auto sm:aspect-[8/7] sm:rounded-3xl">
         <AnimatePresence initial={false} mode="wait">
           <motion.div animate={{ opacity: 1, scale: 1 }} className="absolute inset-0" exit={{ opacity: 0, scale: 1.025 }} initial={{ opacity: 0, scale: 1.035 }} key={selected.id} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}>

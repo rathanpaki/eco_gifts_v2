@@ -66,6 +66,9 @@ export function ProductEditor({
         setProduct(saved);
         router.replace(`/admin/products/${saved.id}/edit`);
       }
+      // Stock as loaded into this form, captured before image uploads return
+      // fresher data, so the API can tell an untouched field from a real edit.
+      const expectedStockQuantity = saved.stockQuantity;
       for (const imageFile of files) {
         const imageNumber = saved.images.length + 1;
         saved = await uploadProductImage(
@@ -76,11 +79,13 @@ export function ProductEditor({
         setProduct(saved);
       }
       if (product || status === "active")
-        saved = await updateAdminProduct(
-          saved.id,
-          productPayload(parsed.data, status),
-        );
+        saved = await updateAdminProduct(saved.id, {
+          ...productPayload(parsed.data, status),
+          expectedStockQuantity,
+        });
       setProduct(saved);
+      const savedStock = String(saved.stockQuantity);
+      setValues((current) => ({ ...current, stockQuantity: savedStock }));
       clearFiles();
       setMessage(status === "active" ? "Product published." : "Draft saved.");
       router.refresh();

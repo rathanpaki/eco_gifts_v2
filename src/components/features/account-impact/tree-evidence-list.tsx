@@ -1,4 +1,5 @@
-import { ExternalLink, MapPin, Trees } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, MapPin, Trees } from "lucide-react";
 import type { TreeIDRecord } from "@/types/contribution.types";
 
 export function TreeEvidenceList({ trees }: { trees: TreeIDRecord[] }) {
@@ -11,7 +12,7 @@ export function TreeEvidenceList({ trees }: { trees: TreeIDRecord[] }) {
         <div className="min-w-0">
           <h2 className="text-lg font-bold sm:text-xl">Tree IDs & evidence</h2>
           <p className="text-sm text-[var(--muted)]">
-            Partner details appear after administrator verification.
+            Planting site, timeline and photos appear on each tree’s page.
           </p>
         </div>
       </div>
@@ -23,12 +24,12 @@ export function TreeEvidenceList({ trees }: { trees: TreeIDRecord[] }) {
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="break-all font-mono text-sm font-semibold">{tree.treeId}</p>
+                <Link href={`/trees/${tree.treeId}`} className="break-all font-mono text-sm font-semibold text-[var(--brand)] underline-offset-4 hover:underline">{tree.treeId}</Link>
                 <p className="mt-1 flex items-center gap-1 text-xs text-[var(--muted)]">
                   <MapPin size={13} />
                   {tree.partnerName && tree.partnerLocation
                     ? `${tree.partnerName} · ${tree.partnerLocation}`
-                    : "Verification pending"}
+                    : "Awaiting planting"}
                 </p>
               </div>
               <span className="rounded-full bg-[var(--subtle)] px-2.5 py-1 text-xs font-semibold">
@@ -40,6 +41,9 @@ export function TreeEvidenceList({ trees }: { trees: TreeIDRecord[] }) {
                 {tree.co2SequestrationKg} kg verified CO₂ sequestration
               </p>
             ) : null}
+            <Link href={`/trees/${tree.treeId}`} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand)]">
+              View tree page <ArrowRight aria-hidden="true" size={14} />
+            </Link>
             {tree.certificateUrl ? (
               <a
                 className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand)]"

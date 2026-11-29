@@ -9,6 +9,11 @@ export interface PublicProductImage {
   alt: string;
 }
 
+export interface ProductOption {
+  label: string;
+  values: string[];
+}
+
 export interface PublicProduct {
   id: string;
   slug: string;
@@ -24,6 +29,8 @@ export interface PublicProduct {
   lowStock: boolean;
   personalizationAvailable: boolean;
   plasticFree?: boolean;
+  /** Shopper choice such as Scent; null when the product has none. */
+  option: ProductOption | null;
   ecoScore: number;
   ecoEvidence: {
     materialsVerified: boolean;

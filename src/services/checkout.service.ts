@@ -17,6 +17,9 @@ import type {
   PlaceOrderInput,
 } from "@/types/checkout";
 import type { ContributionCause } from "@/types/contribution.types";
+import type { PromotionDiscount } from "@/types/promotions";
+import { promotionDiscountSchema } from "@/lib/schemas/promotions.schema";
+import { z } from "zod";
 
 export interface QuoteSelection {
   packagingId?: PackagingOptionId;
@@ -59,6 +62,21 @@ export async function getCheckoutQuote(
     );
   }
   return checkoutQuoteSchema.parse(await response.json());
+}
+
+const promotionPreviewSchema = z.object({
+  promotionDiscount: promotionDiscountSchema.nullable(),
+});
+
+/** Checks a promo code against the current bag; works for guests too. */
+export async function previewPromotion(code: string): Promise<PromotionDiscount | null> {
+  const query = new URLSearchParams({ code });
+  const response = await fetch(
+    `${clientApiBaseUrl}/api/checkout/promotion-preview?${query.toString()}`,
+    { cache: "no-store", credentials: "include" },
+  );
+  if (!response.ok) throw new Error(await apiResponseMessage(response));
+  return promotionPreviewSchema.parse(await response.json()).promotionDiscount;
 }
 
 export async function placeOrder(input: PlaceOrderInput): Promise<Order> {

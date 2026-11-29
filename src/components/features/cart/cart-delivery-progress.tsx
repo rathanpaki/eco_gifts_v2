@@ -23,8 +23,8 @@ export function CartDeliveryProgress({ cart }: { cart: Cart }) {
         </p>
         <p className="mt-0.5 text-xs text-[#6f766f]">
           {unlocked
-            ? "Your order is above £50. Delivery is on us."
-            : "Add another thoughtful gift to reach £50."}
+            ? "Your order is £50 or more. Standard and carbon-neutral delivery are on us."
+            : "Add another thoughtful gift to reach £50. Express delivery is always charged."}
         </p>
       </div>
       <div className="flex flex-1 items-center gap-[14px]">

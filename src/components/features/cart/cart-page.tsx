@@ -7,9 +7,10 @@ import { CartItemCard } from "./cart-item-card";
 import { CartSummary } from "./cart-summary";
 import { CartSkeleton, CartUnavailable, EmptyCart } from "./cart-states";
 import { useCartQuery } from "@/hooks/use-cart";
+import { Suspense, use } from "react";
 import type { PublicProduct } from "@/types/catalog";
 
-export function CartPage({ suggestions }: { suggestions: PublicProduct[] }) {
+export function CartPage({ suggestions }: { suggestions: Promise<PublicProduct[]> }) {
   const cart = useCartQuery();
   if (cart.isLoading) return <CartSkeleton />;
   if (cart.isError || !cart.data) {
@@ -17,11 +18,6 @@ export function CartPage({ suggestions }: { suggestions: PublicProduct[] }) {
   }
   if (!cart.data.items.length) return <EmptyCart />;
 
-  const suggestion = suggestions.find(
-    (product) =>
-      product.inStock &&
-      !cart.data.items.some((item) => item.productId === product.id),
-  );
   const freeDelivery = cart.data.totalCents >= 5000;
 
   return (
@@ -47,7 +43,9 @@ export function CartPage({ suggestions }: { suggestions: PublicProduct[] }) {
             {cart.data.items.map((item) => (
               <CartItemCard item={item} key={item.itemId} />
             ))}
-            {suggestion ? <CartAddOn product={suggestion} /> : null}
+            <Suspense fallback={null}>
+              <CartSuggestion suggestions={suggestions} cartProductIds={cart.data.items.map((item) => item.productId)} />
+            </Suspense>
             <CartImpact cart={cart.data} />
           </section>
           <CartSummary cart={cart.data} />
@@ -60,4 +58,17 @@ export function CartPage({ suggestions }: { suggestions: PublicProduct[] }) {
 function heading(quantity: number): string {
   if (quantity === 1) return "One gift, thoughtfully chosen";
   return `${quantity} gifts, thoughtfully chosen`;
+}
+
+function CartSuggestion({
+  suggestions,
+  cartProductIds,
+}: {
+  suggestions: Promise<PublicProduct[]>;
+  cartProductIds: string[];
+}) {
+  const suggestion = use(suggestions).find(
+    (product) => product.inStock && !cartProductIds.includes(product.id),
+  );
+  return suggestion ? <CartAddOn product={suggestion} /> : null;
 }

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   FadeOnScroll,
@@ -7,6 +6,7 @@ import {
   TextReveal,
 } from "@/components/ui/scroll-reveal";
 import { HeroMotionCard } from "./hero-motion-card";
+import { HeroVideo } from "./hero-video";
 
 export function Hero() {
   return (
@@ -15,14 +15,7 @@ export function Hero() {
       className="relative isolate h-[540px] overflow-hidden sm:h-[620px] lg:h-[calc(100svh-108px)] lg:min-h-[680px]"
     >
       <Parallax className="absolute inset-0" speed={0.4}>
-        <Image
-          alt="A thoughtfully arranged collection of sustainable gifts"
-          className="landing-hero-image object-cover object-center"
-          fill
-          priority
-          sizes="100vw"
-          src="/images/landing-hero.webp?v=20260829-hero"
-        />
+        <HeroVideo />
       </Parallax>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,30,23,.12),rgba(20,30,23,.24))]" />
       <FadeOnScroll className="shell relative flex h-full items-center justify-center py-8">

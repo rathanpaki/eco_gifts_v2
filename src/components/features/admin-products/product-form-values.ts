@@ -4,6 +4,8 @@ import type {
   ProductWritePayload,
 } from "@/types/admin-product";
 import { STORE_CURRENCY } from "@/constants/store";
+import { isPlasticFreeCategory } from "@/lib/plastic-free";
+import { optionChoices } from "@/lib/schemas/admin-product.schema";
 
 export function formValues(product?: AdminProduct): ProductFormValues {
   return {
@@ -20,6 +22,8 @@ export function formValues(product?: AdminProduct): ProductFormValues {
     ecoScore: product ? String(product.ecoScore) : "0",
     personalizationAvailable: product?.personalizationAvailable ?? false,
     plasticFree: product?.plasticFree ?? false,
+    optionLabel: product?.option?.label ?? "",
+    optionValues: product?.option?.values.join(", ") ?? "",
     materialsVerified: product?.ecoEvidence.materialsVerified ?? false,
     packagingVerified: product?.ecoEvidence.packagingVerified ?? false,
     contributionVerified: product?.ecoEvidence.contributionVerified ?? false,
@@ -43,7 +47,9 @@ export function productPayload(
     lowStockThreshold: Number(values.lowStockThreshold),
     ecoScore: Number(values.ecoScore),
     personalizationAvailable: values.personalizationAvailable,
-    plasticFree: values.category === "Plastic Free" || values.plasticFree,
+    plasticFree: isPlasticFreeCategory(values.category) || values.plasticFree,
+    optionLabel: values.optionLabel,
+    optionValues: optionChoices(values.optionValues),
     materialsVerified: values.materialsVerified,
     packagingVerified: values.packagingVerified,
     contributionVerified: values.contributionVerified,

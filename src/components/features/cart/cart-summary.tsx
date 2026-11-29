@@ -20,7 +20,7 @@ export function CartSummary({ cart }: { cart: Cart }) {
       <dl className="mt-[18px] space-y-[18px] text-sm">
         <Row label="Subtotal" value={formatMoney(cart.subtotalCents, currency)} />
         {cart.personalizationCents > 0 ? <Row label="Personalization" value={formatMoney(cart.personalizationCents, currency)} /> : null}
-        <Row label="Delivery" value={freeDelivery ? "Free" : "Calculated next"} />
+        <Row label="Delivery" value={freeDelivery ? "Free (excl. Express)" : "Calculated next"} />
         {promo ? <Row label={`Promotion · ${promo.code}`} value={promo.discount.discountType === "free_delivery" ? "Applied" : `−${formatMoney(discountCents, currency)}`} /> : null}
       </dl>
       <div className="my-[18px] h-px bg-[var(--line)]" />

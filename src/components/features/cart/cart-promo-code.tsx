@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getCheckoutQuote } from "@/services/checkout.service";
+import { previewPromotion } from "@/services/checkout.service";
 import type { PromotionDiscount } from "@/types/promotions";
 
 export interface AppliedPromo { code: string; discount: PromotionDiscount }
@@ -14,9 +14,9 @@ export function CartPromoCode(props: { applied?: AppliedPromo; onApplied: (value
     if (!/^[A-Z0-9_-]{3,24}$/.test(normalized)) { setError("Enter a valid promotion code."); return; }
     setPending(true); setError(undefined);
     try {
-      const quote = await getCheckoutQuote({ promoCode: normalized });
-      if (!quote.promotionDiscount) throw new Error("This promotion cannot be applied.");
-      props.onApplied({ code: normalized, discount: quote.promotionDiscount });
+      const discount = await previewPromotion(normalized);
+      if (!discount) throw new Error("This promotion cannot be applied.");
+      props.onApplied({ code: normalized, discount });
       setCode(normalized);
     } catch (reason) {
       props.onApplied(undefined);

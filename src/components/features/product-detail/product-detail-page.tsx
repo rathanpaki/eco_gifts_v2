@@ -7,11 +7,15 @@ import { ProductGallery } from "./product-gallery";
 import { PurchasePanel } from "./figma-purchase-panel";
 import { ProductReviewSummary } from "./product-review-summary";
 import { ProductReviews } from "./product-reviews";
+import { ProductReviewsSkeleton } from "./product-detail-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Suspense } from "react";
 
 type ProductDetailPageProps = {
   product: PublicProduct;
   signedIn: boolean;
-  reviews: ProductReviewFeed;
+  /** Streams in after the product: the page does not wait for reviews. */
+  reviews: Promise<ProductReviewFeed>;
   initialCartItemId?: string;
   initialCustomizationId?: string;
 };
@@ -29,7 +33,7 @@ export function ProductDetailPage({
   }).format(product.priceCents / 100);
 
   return (
-    <main className="bg-[var(--page)] px-5 pb-14 pt-4 sm:px-8 sm:pt-8 lg:px-[72px] lg:pt-9">
+    <main className="bg-[var(--page)] px-5 pb-28 sm:pb-14 pt-4 sm:px-8 sm:pt-8 lg:px-[72px] lg:pt-9">
       <div className="mx-auto max-w-[1296px]">
         <nav
           aria-label="Breadcrumb"
@@ -49,7 +53,9 @@ export function ProductDetailPage({
           <span aria-current="page" className="truncate">{product.name}</span>
         </nav>
 
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,640px)_minmax(360px,600px)] xl:gap-14">
+        {/* minmax(0,1fr): on phones the column must shrink to the screen; an auto
+            column grew to fit the thumbnail strip and pushed the page sideways. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,640px)_minmax(360px,600px)] xl:gap-14">
           <ProductGallery
             images={product.images}
             productId={product.id}
@@ -59,7 +65,7 @@ export function ProductDetailPage({
           />
           <section
             aria-labelledby="product-title"
-            className="space-y-3 sm:space-y-4 xl:pt-1"
+            className="min-w-0 space-y-3 sm:space-y-4 xl:pt-1"
           >
             <div className="flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -79,7 +85,7 @@ export function ProductDetailPage({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3"><p className="text-[17px] font-semibold text-[var(--brand)] sm:text-2xl sm:text-[var(--ink)]">{price}</p><ProductReviewSummary feed={reviews} /></div>
+            <div className="flex items-center justify-between gap-3"><p className="text-[17px] font-semibold text-[var(--brand)] sm:text-2xl sm:text-[var(--ink)]">{price}</p><Suspense fallback={<Skeleton className="h-5 w-40" />}><ReviewSummarySlot reviews={reviews} /></Suspense></div>
             <p className="max-w-[560px] whitespace-pre-line text-[13px] leading-[18px] text-[var(--muted)] sm:text-[15px] sm:leading-6">
               {product.description}
             </p>
@@ -96,6 +102,7 @@ export function ProductDetailPage({
               productName={product.name}
               productSlug={product.slug}
               personalizationAvailable={product.personalizationAvailable}
+              option={product.option}
               signedIn={signedIn}
               inStock={product.inStock}
               lowStock={product.lowStock}
@@ -112,8 +119,18 @@ export function ProductDetailPage({
             evidence={product.ecoEvidence}
           />
         </div>
-        <ProductReviews feed={reviews} />
+        <Suspense fallback={<ProductReviewsSkeleton />}>
+          <ReviewsSlot reviews={reviews} />
+        </Suspense>
       </div>
     </main>
   );
+}
+
+async function ReviewSummarySlot({ reviews }: { reviews: Promise<ProductReviewFeed> }) {
+  return <ProductReviewSummary feed={await reviews} />;
+}
+
+async function ReviewsSlot({ reviews }: { reviews: Promise<ProductReviewFeed> }) {
+  return <ProductReviews feed={await reviews} />;
 }

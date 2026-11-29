@@ -1,35 +1,26 @@
-const metrics = [["94%", "Gifts made sustainably", "Independently verified"], ["100%", "Recycled packaging", "Zero single-use plastic"], ["12,400+", "Eco-contributions", "Trees, carbon, wildlife"], ["340kg", "Waste prevented monthly", "Demand-led sourcing"]];
+import { Suspense } from "react";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { getEvidencePhotos } from "@/services/trees.server";
+import { ImpactShowcase } from "./impact-showcase";
 
 export function Impact() {
   return (
-    <section id="impact" className="relative isolate overflow-hidden bg-[#202722] py-12 text-white md:py-20">
-      <MeshGradient />
+    <section id="impact" className="relative py-12 md:py-20">
       <div className="shell text-left md:text-center">
         <ScrollReveal preset="blur-in">
-          <p className="eyebrow text-[#91a892]">Our impact</p>
+          <p className="eyebrow">Our impact</p>
           <h2 className="section-title mt-3">Numbers that matter</h2>
         </ScrollReveal>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
-          {metrics.map(([value, label, note], index) => (
-            <ScrollReveal delay={index * 0.11} key={label}>
-            <div className="landing-impact-metric flex items-start gap-4 rounded-2xl p-3 sm:block sm:p-5">
-              <strong className="serif w-[120px] shrink-0 text-[34px] leading-none text-[#91a892] sm:w-auto sm:text-4xl">
-                <CountUp text={value} />
-              </strong>
-              <span>
-                <p className="text-sm font-semibold sm:mt-3">{label}</p>
-                <p className="mt-1 text-xs text-white/55 sm:mt-2">{note}</p>
-              </span>
-            </div>
-            </ScrollReveal>
-          ))}
-        </div>
       </div>
+      {/* Edge to edge: the photo band spans the full page width. The numbers
+          show at once; proof photos stream in behind them. */}
+      <Suspense fallback={<ImpactShowcase photos={[]} />}>
+        <ImpactWithProof />
+      </Suspense>
     </section>
   );
 }
-import {
-  CountUp,
-  MeshGradient,
-  ScrollReveal,
-} from "@/components/ui/scroll-reveal";
+
+async function ImpactWithProof() {
+  return <ImpactShowcase photos={await getEvidencePhotos(8)} />;
+}

@@ -29,6 +29,8 @@ export const cartItemSchema = z.object({
       text: z.string().max(120).nullable(),
     })
     .nullable(),
+  option: z.string().max(40).nullable().default(null),
+  optionLabel: z.string().max(40).nullable().default(null),
 });
 
 export const cartSchema = z.object({

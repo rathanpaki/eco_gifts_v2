@@ -56,6 +56,7 @@ export function OrderInspector({
                 <strong>{item.name}</strong>
                 <small>
                   Qty {item.quantity}
+                  {item.option ? ` · ${item.option.label}: ${item.option.value}` : ""}
                   {item.customization ? " · Personalized" : ""}
                 </small>
               </div>

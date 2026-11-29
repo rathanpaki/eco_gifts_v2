@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useOrder, useOrderDeliveryConfirmation } from "@/hooks/use-order";
 import { shouldBypassImageOptimization } from "@/lib/image-source";
 import type { Order } from "@/types/checkout";
-import { LogoDrawLoader } from "@/components/ui/logo-draw-loader";
+import { OrderDetailSkeleton } from "./order-detail-skeleton";
 import { DeliveryConfirmationCard } from "./delivery-confirmation-card";
 import { OrderReviewSection } from "./order-review-section";
 import {
@@ -24,7 +24,7 @@ export function OrderTrackingPage({
   const order = useOrder(orderId, userId);
   const confirmation = useOrderDeliveryConfirmation(orderId, userId);
   if (order.isLoading)
-    return <LogoDrawLoader className="bg-[var(--page)]" label="Loading tracking details" size="page" />;
+    return <OrderDetailSkeleton label="Loading tracking details" />;
   if (order.isError || !order.data)
     return (
       <main className="grid min-h-[70vh] place-items-center bg-[var(--page)]">
@@ -115,6 +115,7 @@ function TrackingView({
                     {item.customization?.text
                       ? `Personalized · ${item.customization.text}`
                       : `Quantity ${item.quantity}`}
+                    {item.option ? ` · ${item.option.label}: ${item.option.value}` : ""}
                   </p>
                   <Link
                     href={`/shop/${item.slug}`}

@@ -62,7 +62,7 @@ export function PromotionEditorPage({
           <p className="text-[13px] text-[var(--muted)]">
             {promotion
               ? "Update this offer while keeping its redemption history intact."
-              : "Build a targeted offer with clear eligibility, timing, and margin guardrails."}
+              : "Build a targeted offer with clear eligibility and timing."}
           </p>
         </div>
         <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
@@ -76,11 +76,7 @@ export function PromotionEditorPage({
           </button>
           <button
             type="button"
-            disabled={
-              pending ||
-              (values.discountType === "percentage" &&
-                Number(values.discountValue) > 15)
-            }
+            disabled={pending}
             onClick={() => save("scheduled")}
             className="h-11 w-40 rounded-xl bg-[var(--brand)] text-sm font-semibold text-white disabled:opacity-50"
           >

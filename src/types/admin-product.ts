@@ -25,8 +25,12 @@ export type ProductWritePayload = {
   ecoScore: number;
   personalizationAvailable: boolean;
   plasticFree: boolean;
+  optionLabel: string;
+  optionValues: string[];
   materialsVerified: boolean;
   packagingVerified: boolean;
   contributionVerified: boolean;
   status: "active" | "draft";
+  /** Stock the edit form loaded; lets the API reject edits that race with sales. */
+  expectedStockQuantity?: number;
 };

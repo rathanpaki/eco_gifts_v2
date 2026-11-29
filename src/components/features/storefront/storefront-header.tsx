@@ -15,7 +15,7 @@ import { StorefrontMobileMenu } from "./storefront-mobile-menu";
 import { StorefrontSearchPopover } from "./storefront-search-popover";
 
 export function StorefrontHeader() {
-  const { rootRef, barRef, menuOpen, searchOpen, toggle, close, onKeyDown, onNavigate } = useStorefrontPanels();
+  const { rootRef, barRef, menuRef, menuOpen, searchOpen, toggle, close, onKeyDown, onNavigate } = useStorefrontPanels();
   const path = usePathname();
   const { data: cart } = useCartQuery();
   const { data: session } = useCurrentSession();
@@ -88,7 +88,13 @@ export function StorefrontHeader() {
         <AnimatePresence>{searchOpen ? <StorefrontSearchPopover /> : null}</AnimatePresence>
         <AnimatePresence initial={false}>
           {menuOpen ? (
-            <StorefrontMobileMenu admin={isAdmin} cartCount={cartCount} onClose={() => close()} />
+            <StorefrontMobileMenu
+              admin={isAdmin}
+              cartCount={cartCount}
+              signedIn={Boolean(session)}
+              menuRef={menuRef}
+              onClose={() => close()}
+            />
           ) : null}
         </AnimatePresence>
       </header>

@@ -19,6 +19,9 @@ export interface CartItem {
   personalizationAvailable: boolean;
   ecoScore: number;
   customization: CartCustomization | null;
+  /** Chosen product option value (e.g. "Lavender") and its name ("Scent"). */
+  option: string | null;
+  optionLabel: string | null;
 }
 
 export interface CartCustomization {
@@ -42,6 +45,7 @@ export interface AddCartItemInput {
   productId: string;
   quantity: number;
   customizationId?: string;
+  option?: string;
 }
 
 export interface UpdateCartItemInput {

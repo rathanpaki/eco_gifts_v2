@@ -57,7 +57,7 @@ export function AdminPromotionsPage() {
         <Metric
           label="Average discount"
           value={`${(metrics?.averageDiscountPercent ?? 0).toFixed(1)}%`}
-          note="Within margin guardrail"
+          note="Across percentage offers"
         />
       </div>
 
@@ -105,10 +105,6 @@ export function AdminPromotionsPage() {
           <PromotionTable items={visible} />
         )}
       </div>
-      <p className="mt-5 rounded-xl bg-[#f7eee7] px-4 py-[13px] text-[13px] font-semibold text-[#a8714f]">
-        Margin protection: discounts above 25% require finance approval before
-        activation.
-      </p>
     </section>
   );
 }

@@ -6,7 +6,8 @@ import { customizationDesign } from "@/lib/customization-design";
 import { writePersonalizationDraft, type PersonalizationDraft } from "@/lib/personalization-draft-storage";
 import type { ImageLayer, SavedCustomization, TextLayer } from "@/types/customizer.types";
 
-type Target = "cart" | "wishlist";
+/** "review" saves the design but keeps the editor open on the review step. */
+type Target = "cart" | "wishlist" | "review";
 type Input = {
   productId: string; initialId?: string; texts: TextLayer[]; images: ImageLayer[];
   ready: boolean; exportPNG: () => Promise<Blob>;
@@ -40,7 +41,8 @@ export function usePersonalizationSave(input: Input) {
       input.persist(saved.id); // Preserve the returned ID even if attaching to the wishlist fails.
       writePersonalizationDraft(saved.id, local);
       await input.apply(saved, target);
-      input.clear();
+      // Keep the browser draft while reviewing, so "Edit design" can still recover it.
+      if (target !== "review") input.clear();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Your personalization could not be saved. Your browser draft is still available to retry.");
     } finally { busy.current = false; setDestination(undefined); }

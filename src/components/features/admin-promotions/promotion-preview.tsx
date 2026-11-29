@@ -1,11 +1,6 @@
-import { TriangleAlert } from "lucide-react";
 import type { PromotionDraft } from "./promotion-editor.types";
 
 export function PromotionPreview({ values }: { values: PromotionDraft }) {
-  const percent =
-    values.discountType === "percentage"
-      ? Number(values.discountValue || 0)
-      : 0;
   const minimum = Number(values.minimumBasket || 0).toFixed(0);
   const scope =
     values.appliesTo === "all"
@@ -30,29 +25,6 @@ export function PromotionPreview({ values }: { values: PromotionDraft }) {
         </p>
       </section>
 
-      {percent > 15 && (
-        <section className="rounded-[20px] border border-[var(--line)] bg-[#f7eee7] p-5">
-          <div className="flex items-center gap-3">
-            <TriangleAlert
-              aria-hidden="true"
-              className="text-[#a8714f]"
-              size={22}
-            />
-            <h2 className="text-[17px] font-semibold">Approval required</h2>
-          </div>
-          <p className="mt-3 text-xs leading-[17px] text-[var(--muted)]">
-            This discount may reduce the average gift margin below the 38%
-            guardrail. Save it as a draft for finance review.
-          </p>
-          <div className="mt-5 flex items-end justify-between">
-            <span className="text-[11px] text-[#8a918a]">Projected margin</span>
-            <strong className="serif text-2xl text-[#a8714f]">
-              {Math.max(0, 54.8 - percent).toFixed(1)}%
-            </strong>
-          </div>
-        </section>
-      )}
-
       <section className="rounded-[20px] border border-[var(--line)] p-5">
         <h2 className="text-[17px] font-semibold">Before scheduling</h2>
         <Check label="Code format" value={values.code ? "Ready" : "Required"} />
@@ -61,10 +33,6 @@ export function PromotionPreview({ values }: { values: PromotionDraft }) {
           value={values.appliesTo === "all" ? "All gifts" : scope}
         />
         <Check label="Customer cap" value="1 use each" />
-        <Check
-          label="Margin review"
-          value={percent > 15 ? "Required" : "Clear"}
-        />
       </section>
     </aside>
   );

@@ -7,6 +7,7 @@ import { LogoDrawLoader } from "@/components/ui/logo-draw-loader";
 import { ImpactVerificationPanel } from "./impact-verification-panel";
 import { ImpactRecordsDialog } from "./impact-records-dialog";
 import { exportImpactReport } from "./impact-report-export";
+import { ImpactSubnav } from "./impact-subnav";
 import { ImpactReportSummary, impactPeriod } from "./impact-report-summary";
 
 const initial: AdminImpactQuery = {
@@ -52,6 +53,7 @@ export function AdminImpactPage() {
           </div>
         )}
       </header>
+      <ImpactSubnav />
       {result.isLoading && (
         <LogoDrawLoader label="Loading impact report" />
       )}

@@ -9,6 +9,6 @@ import { Process } from "./process";
 import { Products } from "./products";
 import { Testimonials } from "./testimonials";
 
-export async function LandingPage() {
+export function LandingPage() {
   return <div className="landing-root"><LandingEffects /><Header /><main className="landing-page"><Hero /><Occasions /><Products /><Process /><Personalization /><Impact /><Testimonials /></main><Footer /></div>;
 }

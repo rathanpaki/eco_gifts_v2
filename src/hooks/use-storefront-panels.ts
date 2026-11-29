@@ -11,6 +11,9 @@ export function useStorefrontPanels() {
   const panel = selection?.path === path ? selection.panel : null;
   const root = useRef<HTMLElement | null>(null);
   const bar = useRef<HTMLDivElement | null>(null);
+  // The mobile menu renders in a portal (so its frosted glass can blur the
+  // page); it still counts as part of the header for outside-click logic.
+  const menu = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const close = useCallback((restoreFocus = false) => {
     setSelection(null);
@@ -20,7 +23,11 @@ export function useStorefrontPanels() {
   useEffect(() => {
     if (!panel) return;
     const outside = (event: Event) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) close();
+      if (
+        event.target instanceof Node &&
+        !root.current?.contains(event.target) &&
+        !menu.current?.contains(event.target)
+      ) close();
     };
     const navigation = () => close();
     document.addEventListener("pointerdown", outside);
@@ -42,6 +49,11 @@ export function useStorefrontPanels() {
       const bottom = (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0);
       const room = Math.max(80, bottom - row.getBoundingClientRect().bottom - 12);
       header.style.setProperty("--storefront-panel-room", room + "px");
+      // Portalled panels sit outside the header, so expose the bar edge globally.
+      document.documentElement.style.setProperty(
+        "--storefront-bar-bottom",
+        Math.max(0, row.getBoundingClientRect().bottom) + "px",
+      );
     };
     const resize = () => {
       updateSpace();
@@ -62,7 +74,7 @@ export function useStorefrontPanels() {
   }, [panel, close]);
 
   return {
-    rootRef: root, barRef: bar, close,
+    rootRef: root, barRef: bar, menuRef: menu, close,
     menuOpen: panel === "menu",
     searchOpen: panel === "search",
     toggle(next: Panel, trigger: HTMLButtonElement) {

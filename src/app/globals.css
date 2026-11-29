@@ -72,7 +72,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .landing-preview-wrap::before { left: -35px; top: -30px; background: #9db69f; animation: ambient-float 12s ease-in-out infinite; }
 .landing-preview-wrap::after { right: -40px; bottom: -45px; background: #d8a576; animation: ambient-float 15s ease-in-out -5s infinite reverse; }
 .landing-preview-card { position: relative; z-index: 1; animation: preview-float 6s ease-in-out infinite; }
-.landing-impact-metric { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); transition: transform .4s ease,background .4s ease,border-color .4s ease; backdrop-filter: blur(8px); }
+.landing-impact-metric { border: 1px solid rgba(61,85,64,.12); background: rgba(255,255,255,.62); box-shadow: 0 10px 28px rgba(37,42,38,.05), inset 0 1px 0 rgba(255,255,255,.9); transition: transform .4s ease,background .4s ease,border-color .4s ease; }
 .landing-testimonial [aria-label="5 out of 5 stars"] svg { animation: star-glint 3.8s ease-in-out infinite; }
 .landing-testimonial [aria-label="5 out of 5 stars"] svg:nth-child(2) { animation-delay: .16s; }
 .landing-testimonial [aria-label="5 out of 5 stars"] svg:nth-child(3) { animation-delay: .32s; }
@@ -113,7 +113,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .landing-media-card:hover .landing-card-image { transform: scale(1.08); filter: saturate(1.06) contrast(1.02); }
   .landing-products .card:hover,.landing-testimonial:hover { transform: translateY(-8px); border-color: rgba(126,155,130,.55); box-shadow: 0 26px 60px rgba(37,55,42,.15); }
   .landing-process-step:hover .landing-process-icon { color: white; background: var(--brand); transform: rotate(-7deg) scale(1.1); }
-  .landing-impact-metric:hover { transform: translateY(-7px); border-color: rgba(145,168,146,.34); background: rgba(255,255,255,.07); }
+  .landing-impact-metric:hover { transform: translateY(-7px); border-color: rgba(61,85,64,.28); background: rgba(255,255,255,.82); }
   .landing-footer a:hover { color: white; transform: translateX(2px); }
 }
 .premium-action:active,.nav-icon:active { transform: scale(.96); }
@@ -137,4 +137,101 @@ button, a { -webkit-tap-highlight-color: transparent; }
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   33% { transform: translate3d(30px, -20px, 0) scale(1.05); }
   66% { transform: translate3d(-20px, 15px, 0) scale(.98); }
+}
+
+/* Section skeletons: shown in place of content that is still loading, while the
+   rest of the page (header, navigation, finished sections) stays usable. */
+.skeleton {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #ece8de 30%, #f6f3ec 50%, #ece8de 70%);
+  background-size: 300% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-dark {
+  background: linear-gradient(100deg, rgba(255,255,255,.08) 30%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.08) 70%);
+  background-size: 300% 100%;
+}
+@keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* Mobile navigation: liquid-glass sheet. Frost (backdrop blur) is applied with
+   Tailwind classes in the markup; the CSS build drops hand-written
+   backdrop-filter declarations for Chrome. */
+.liquid-sheet {
+  background:
+    radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,.62), rgba(255,255,255,0) 60%),
+    linear-gradient(160deg, rgba(255,255,255,.5), rgba(246,242,233,.42) 45%, rgba(224,234,223,.46));
+  box-shadow: 0 30px 80px rgba(18,32,22,.28), 0 2px 0 rgba(255,255,255,.4),
+    inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35),
+    inset 10px 12px 30px rgba(255,255,255,.28), inset -12px -14px 30px rgba(52,74,56,.08);
+}
+.liquid-row, .liquid-tile, .liquid-chip {
+  color: var(--ink);
+  background: linear-gradient(145deg, rgba(255,255,255,.62), rgba(244,241,233,.38));
+  border: 1px solid rgba(255,255,255,.7);
+  box-shadow: 0 6px 16px rgba(30,45,33,.07), inset 0 1px 0 rgba(255,255,255,.9);
+  transition: transform .2s cubic-bezier(.22,1,.36,1), background .2s ease, box-shadow .2s ease;
+}
+.liquid-row:active, .liquid-tile:active, .liquid-chip:active { transform: scale(.98); }
+.liquid-row.is-active, .liquid-tile.is-active, .liquid-chip.is-active {
+  color: #fff;
+  background: linear-gradient(145deg, #4a6a4e, var(--brand));
+  border-color: rgba(255,255,255,.35);
+  box-shadow: 0 10px 22px rgba(43,69,49,.28), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.liquid-icon { color: var(--brand); background: rgba(238,244,237,.85); box-shadow: inset 0 1px 0 #fff; }
+.liquid-row.is-active .liquid-icon { color: #fff; background: rgba(255,255,255,.18); box-shadow: none; }
+.liquid-tile { color: var(--brand); }
+@media (hover: hover) {
+  .liquid-row:not(.is-active):hover, .liquid-tile:not(.is-active):hover, .liquid-chip:not(.is-active):hover {
+    background: linear-gradient(145deg, rgba(255,255,255,.82), rgba(244,241,233,.55));
+  }
+}
+
+/* Personalize call-to-action: a gradient ring that circles the button like a
+   loading indicator, plus a small spinner around the icon. */
+@property --cta-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.personalize-cta {
+  position: relative;
+  padding: 2px;
+  border-radius: 18px;
+  background: conic-gradient(from var(--cta-angle), #3d5540, #b5c9b6 22%, #d9b66f 40%, #3d5540 58%, #b5c9b6 78%, #3d5540);
+  box-shadow: 0 10px 26px rgba(61,85,64,.2);
+  animation: cta-orbit 2.6s linear infinite;
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease;
+}
+.personalize-cta-inner { border-radius: 16px; background: linear-gradient(145deg, #fffdf8, #f4efe4); }
+.personalize-cta-spinner { color: var(--brand); animation: cta-spin 1.1s linear infinite; }
+.personalize-cta:active { transform: scale(.985); }
+.personalize-cta:focus-visible { outline: 3px solid rgba(61,85,64,.45); outline-offset: 3px; }
+.personalize-cta.is-saved { animation: none; background: linear-gradient(135deg, #b5c9b6, var(--brand)); box-shadow: 0 6px 16px rgba(61,85,64,.14); }
+@media (hover: hover) {
+  .personalize-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(61,85,64,.28); }
+}
+@keyframes cta-orbit { to { --cta-angle: 360deg; } }
+@keyframes cta-spin { to { transform: rotate(360deg); } }
+/* The site-wide reduced-motion rule only shortens durations, which would make
+   these endless loops flicker; stop them outright instead. */
+@media (prefers-reduced-motion: reduce) {
+  .personalize-cta, .personalize-cta-spinner { animation: none !important; }
+}
+
+/* Home impact cards: frosted liquid glass over the proof photos. The blur
+   itself is set with Tailwind classes in the markup (the CSS build mangles
+   hand-written backdrop-filter rules); this adds tint, edges and depth. */
+.liquid-glass-card {
+  background:
+    radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    linear-gradient(150deg, rgba(255,255,255,.42), rgba(248,246,240,.24) 50%, rgba(226,236,225,.3));
+  border: 1px solid rgba(255,255,255,.62);
+  box-shadow:
+    0 18px 44px rgba(16,26,19,.22),
+    inset 0 1.5px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(255,255,255,.28),
+    inset 10px 12px 24px rgba(255,255,255,.18);
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
+}
+@media (hover: hover) {
+  li.liquid-glass-card:hover { transform: translateY(-5px); box-shadow: 0 26px 56px rgba(16,26,19,.28), inset 0 1.5px 0 #fff, inset 10px 12px 24px rgba(255,255,255,.22); }
 }

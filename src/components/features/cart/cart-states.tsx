@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
-import { LogoDrawLoader } from "@/components/ui/logo-draw-loader";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 
 export function EmptyCart() {
   return (
@@ -23,6 +23,23 @@ export function CartUnavailable({ retry }: { retry: () => void }) {
   );
 }
 
+/** Bag layout (items + summary) while the cart loads; the header stays live. */
 export function CartSkeleton() {
-  return <LogoDrawLoader label="Loading your bag" size="page" />;
+  return (
+    <main className="customer-content bg-[var(--page)] px-5 pb-14 pt-7 sm:px-8 sm:pt-11 lg:px-[72px]">
+      <SkeletonRegion label="Loading your bag" className="mx-auto max-w-[1296px]">
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="mt-4 h-10 w-2/3 max-w-[460px]" />
+        <Skeleton className="mt-6 h-16 w-full rounded-[14px]" />
+        <div className="mt-6 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-10">
+          <div className="space-y-4">
+            {[0, 1].map((index) => (
+              <Skeleton key={index} className="h-[156px] w-full rounded-[18px]" />
+            ))}
+          </div>
+          <Skeleton className="h-[420px] w-full rounded-[20px]" />
+        </div>
+      </SkeletonRegion>
+    </main>
+  );
 }

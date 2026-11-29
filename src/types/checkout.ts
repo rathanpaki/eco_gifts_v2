@@ -86,6 +86,8 @@ export interface PlaceOrderInput {
   contributionAmountCents?: number;
   voucherId?: string;
   promoCode?: string;
+  /** Total shown in the summary; the API refuses the order if it changed. */
+  expectedTotalCents?: number;
 }
 
 export interface OrderItem {
@@ -103,6 +105,7 @@ export interface OrderItem {
     previewPath: string;
     text: string | null;
   } | null;
+  option: { label: string; value: string } | null;
 }
 
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";

@@ -40,3 +40,12 @@ test("back-side text remains in the saved design alongside the front", () => {
   assert.equal(result.textLayers[0].side, undefined);
   assert.equal(result.textLayers[1].side, "back");
 });
+
+test("old Plastic Free category links become the plastic-free feature filter", () => {
+  for (const category of ["Plastic Free", "Plastic-free", "plastic free"]) {
+    const query = normalizeCatalogQuery({ category, sort: "newest", page: 1, limit: 12 });
+    assert.equal(query.category, undefined, category);
+    assert.equal(query.plasticFree, true, category);
+  }
+  assert.equal(normalizeCatalogQuery({ category: "Wellbeing", sort: "newest", page: 1, limit: 12 }).category, "Wellbeing");
+});

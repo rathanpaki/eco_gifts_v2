@@ -5,6 +5,7 @@ import { shopHref } from "./catalog-query";
 import type { PublicProductQuery } from "@/types/catalog";
 
 import { priceFacets as prices } from "./catalog-facets";
+import { shoppableCategories } from "@/lib/plastic-free";
 
 export function CatalogFilterMenu({ query, categories }: { query: PublicProductQuery; categories: string[] }) {
   const activeCount = [
@@ -22,7 +23,7 @@ export function CatalogFilterMenu({ query, categories }: { query: PublicProductQ
       </summary>
       <div className="absolute left-0 top-14 z-30 max-h-[min(60svh,480px)] w-[min(300px,calc(100vw-40px))] overflow-y-auto rounded-2xl border border-[var(--line)] bg-white p-3 shadow-xl md:left-auto md:right-0 md:max-h-[560px] md:w-[340px] md:p-5">
         <FilterGroup title="Category">
-          {Array.from(new Set([...categories, "Plastic Free"])).sort().map((category) => (
+          {shoppableCategories(categories).map((category) => (
             <FilterLink
               key={category}
               active={query.category === category}
@@ -58,6 +59,13 @@ export function CatalogFilterMenu({ query, categories }: { query: PublicProductQ
               personalizable: query.personalizable ? undefined : true,
             })}
             label="Personalizable gifts"
+          />
+          <FilterLink
+            active={query.plasticFree === true}
+            href={shopHref(query, {
+              plasticFree: query.plasticFree ? undefined : true,
+            })}
+            label="Plastic-free gifts"
           />
         </FilterGroup>
         {activeCount ? (

@@ -76,6 +76,7 @@ export function CheckoutReviewPanel({
           {quote.items.map((item) => (
             <p key={item.itemId}>
               {item.name}
+              {item.option ? ` · ${item.optionLabel ?? "Option"}: ${item.option}` : ""}
               {item.customization ? " · Personalized" : ""} · Qty{" "}
               {item.quantity}
             </p>
@@ -83,7 +84,7 @@ export function CheckoutReviewPanel({
           {quote.ecoContribution ? (
             <p>
               {quote.ecoContribution.cause} contribution · +
-              {quote.ecoContribution.rewardPointsEarned} EcoPoints
+              {quote.ecoContribution.rewardPointsEarned} EcoPoints once delivered
             </p>
           ) : null}
           {quote.rewardDiscount ? (

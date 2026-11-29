@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { api, customer, seedProduct } from "./emulator-setup";
 
 test.skip(process.env.ECO_E2E_EMULATORS !== "true", "Requires the isolated Firebase demo emulators.");
@@ -41,6 +41,7 @@ test("a failed upload keeps both sides and images through reload, then saves and
   const retried = await savedResponse;
   expect(retried.ok()).toBe(true);
   expect((await retried.json()).id).toBe(committedId);
+  await useReviewedDesign(page);
   await expect(editor).toHaveCount(0);
   await expect(page).toHaveURL(/customizationId=/);
   await page.reload();
@@ -73,3 +74,10 @@ test("an explicit discard removes only the working draft and restores scrolling"
   await page.getByRole("button", { name: /Personalize this gift/ }).click();
   await expect(editor.getByRole("textbox", { name: "Text 1", exact: true })).toHaveCount(0);
 });
+/** Step 3 of the personalizer: confirm the read-back and return to the product. */
+async function useReviewedDesign(page: Page) {
+  const review = page.getByRole("dialog", { name: "Review your design" });
+  await review.getByRole("checkbox").check();
+  await review.getByRole("button", { name: "Use design & return to product", exact: true }).click();
+  await expect(review).toHaveCount(0);
+}

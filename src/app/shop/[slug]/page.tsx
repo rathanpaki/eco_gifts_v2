@@ -28,10 +28,9 @@ export default async function ShopProductPage({ params, searchParams }: ShopProd
   const product = await getPublicProductBySlug(slug);
 
   if (!product) notFound();
-  const [cookieStore, reviews] = await Promise.all([
-    cookies(),
-    getPublicProductReviews(product.id),
-  ]);
+  // Start loading reviews but do not wait: they stream into their own section.
+  const reviews = getPublicProductReviews(product.id);
+  const cookieStore = await cookies();
 
   return (
     <>

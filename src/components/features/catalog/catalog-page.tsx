@@ -5,6 +5,8 @@ import { OccasionCollectionHeading, OccasionIntro } from "./occasion-intro";
 import { OccasionControls } from "./occasion-controls";
 import { CatalogPagination } from "./catalog-pagination";
 import { parseCatalogQuery, type ShopSearchParams } from "./catalog-query";
+import { CatalogBodySkeleton } from "./catalog-skeleton";
+import { Suspense } from "react";
 import { CatalogEmpty, CatalogUnavailable } from "./catalog-state";
 import { ProductGrid } from "./product-grid";
 import { SearchFilters } from "./search-filters";
@@ -24,23 +26,33 @@ export async function CatalogPage({
   const signedIn = cookieStore.has(
     process.env.SESSION_COOKIE_NAME ?? "session",
   );
-  let catalog: PublicProductPage;
 
+  // The header and page frame render immediately; only the product area waits
+  // for the catalogue. Keying by the query shows the skeleton again when a
+  // filter, sort or page changes instead of leaving stale results in place.
+  return (
+    <CatalogFrame query={query}>
+      <Suspense key={JSON.stringify(query)} fallback={<CatalogBodySkeleton />}>
+        <CatalogResults query={query} signedIn={signedIn} />
+      </Suspense>
+    </CatalogFrame>
+  );
+}
+
+async function CatalogResults({
+  query,
+  signedIn,
+}: {
+  query: PublicProductQuery;
+  signedIn: boolean;
+}) {
+  let catalog: PublicProductPage;
   try {
     catalog = await getPublicProducts(query);
   } catch {
-    return (
-      <CatalogFrame query={query}>
-        <CatalogUnavailable />
-      </CatalogFrame>
-    );
+    return <CatalogUnavailable />;
   }
-
-  return (
-    <CatalogFrame query={query}>
-      <CatalogContent catalog={catalog} query={query} signedIn={signedIn} />
-    </CatalogFrame>
-  );
+  return <CatalogContent catalog={catalog} query={query} signedIn={signedIn} />;
 }
 
 function CatalogContent({

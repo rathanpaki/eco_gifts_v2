@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { shopHref } from "./catalog-query";
 import { priceFacets } from "./catalog-facets";
+import { shoppableCategories } from "@/lib/plastic-free";
 import type { PublicProductQuery } from "@/types/catalog";
 
 export function SearchFilters({ query, categories }: { query: PublicProductQuery; categories: string[] }) {
@@ -10,7 +11,7 @@ export function SearchFilters({ query, categories }: { query: PublicProductQuery
       <div className="mt-5 grid gap-6">
         <fieldset className="grid gap-1">
           <legend className="mb-2 text-sm font-semibold">Category</legend>
-          {Array.from(new Set([...categories, "Plastic Free"])).sort().map(category => <Facet key={category} label={category}
+          {shoppableCategories(categories).map(category => <Facet key={category} label={category}
             active={query.category === category}
             href={shopHref(query, { category: query.category === category ? undefined : category })} />)}
         </fieldset>
@@ -26,6 +27,8 @@ export function SearchFilters({ query, categories }: { query: PublicProductQuery
           <legend className="mb-2 text-sm font-semibold">Features</legend>
           <Facet label="Personalizable" active={query.personalizable === true}
             href={shopHref(query, { personalizable: query.personalizable ? undefined : true })} />
+          <Facet label="Plastic-free" active={query.plasticFree === true}
+            href={shopHref(query, { plasticFree: query.plasticFree ? undefined : true })} />
         </fieldset>
         <Link className="premium-action rounded-xl border border-[var(--line)] px-4 py-3 text-center text-sm" href={shopHref(query, { category: undefined, minPriceCents: undefined, maxPriceCents: undefined, personalizable: undefined, plasticFree: undefined })}>Clear filters</Link>
       </div>

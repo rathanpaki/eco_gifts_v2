@@ -26,6 +26,7 @@ export const adminProductSchema = z.object({
   lowStock: z.boolean(),
   personalizationAvailable: z.boolean(),
     plasticFree: z.boolean().default(false),
+  option: z.object({ label: z.string().min(1), values: z.array(z.string().min(1)).min(1) }).nullable().default(null),
   ecoScore: z.number().int().min(0).max(100),
   ecoEvidence: z.object({
     materialsVerified: z.boolean(),
@@ -78,11 +79,21 @@ export const productFormSchema = z
     ecoScore: z.string().regex(/^\d{1,3}$/),
     personalizationAvailable: z.boolean(),
     plasticFree: z.boolean().default(false),
+    // Optional shopper choice, e.g. "Scent" with "Cedar & fig, Lavender".
+    optionLabel: z.string().trim().max(30, "Keep the option name under 30 characters.").default(""),
+    optionValues: z.string().max(400).default(""),
     materialsVerified: z.boolean(),
     packagingVerified: z.boolean(),
     contributionVerified: z.boolean(),
   })
   .superRefine((values, context) => {
+    const choices = optionChoices(values.optionValues);
+    if (choices.length && !values.optionLabel) {
+      context.addIssue({ code: "custom", path: ["optionLabel"], message: "Name the option, for example “Scent”." });
+    }
+    if (choices.length > 8 || choices.some((choice) => choice.length > 40)) {
+      context.addIssue({ code: "custom", path: ["optionValues"], message: "Use up to 8 choices of 40 characters or fewer." });
+    }
     if (Number(values.ecoScore) > 100) {
       context.addIssue({
         code: "custom",
@@ -105,3 +116,8 @@ export const productFormSchema = z
       });
     }
   });
+
+/** Splits the admin's comma-separated choices into a clean, de-duplicated list. */
+export function optionChoices(value: string): string[] {
+  return [...new Set(value.split(",").map((choice) => choice.trim()).filter(Boolean))];
+}

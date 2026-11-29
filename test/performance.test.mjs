@@ -9,6 +9,17 @@ test("Firebase and Google Storage photos bypass the local optimizer", () => {
   assert.equal(direct("https://storage.googleapis.com/store/products/gift/photo.jpg"), true);
 });
 
+test("web-sized product photos are resized by the optimizer", () => {
+  const id = "products%2Fgift-1%2Fweb%2F3f2b8c1e-1a2b-4c3d-9e8f-0a1b2c3d4e5f.webp";
+  assert.equal(direct(`https://firebasestorage.googleapis.com/v0/b/store/o/${id}?alt=media&token=public`), false);
+  assert.equal(direct("https://storage.googleapis.com/store/products/gift-1/web/3f2b8c1e.webp"), false);
+  // Proof photos are stored web-sized too.
+  assert.equal(direct("https://firebasestorage.googleapis.com/v0/b/store/o/impact-evidence%2Fabc123%2Fweb%2F3f2b8c1e.webp?alt=media"), false);
+  // Look-alike paths outside a product's web folder stay direct.
+  assert.equal(direct("https://firebasestorage.googleapis.com/v0/b/store/o/products%2Fgift%2Fweb%2F..%2Fsecret.webp"), true);
+  assert.equal(direct("https://firebasestorage.googleapis.com/v0/b/store/o/customizations%2Fweb%2Fx.webp"), true);
+});
+
 test("private and malformed Firebase paths also stay out of the optimizer", () => {
   for (const path of ["customizations%2Fowner%2Fpreview.png", "profiles%2Fowner%2Fphoto.png", "products-private%2Fsecret.jpg", "%zz"]) {
     assert.equal(direct("https://firebasestorage.googleapis.com/v0/b/store/o/" + path), true);

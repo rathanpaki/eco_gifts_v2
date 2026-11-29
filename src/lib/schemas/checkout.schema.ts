@@ -116,6 +116,7 @@ const orderItemSchema = z.object({
       text: z.string().max(120).nullable(),
     })
     .nullable(),
+  option: z.object({ label: z.string(), value: z.string() }).nullable().default(null),
 });
 
 export const fulfillmentStatusSchema = z.enum([
